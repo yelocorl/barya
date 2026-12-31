@@ -205,7 +205,7 @@ export function SettingsView({
 
   return (
     <div className="space-y-6">
-      <section aria-labelledby="settings-heading" className="barya-card p-5 sm:p-6">
+      <section aria-labelledby="settings-heading" className="border-b border-[var(--border-subtle)] pb-5">
         <h1
           id="settings-heading"
           className="font-display text-2xl font-semibold text-[var(--text-primary)]"

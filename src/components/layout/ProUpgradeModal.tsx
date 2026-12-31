@@ -186,10 +186,10 @@ export function ProUpgradeModal({
           ) : (
             <p
               className="text-sm leading-relaxed"
-              style={{ color: 'var(--text-muted)' }}
+              style={{ color: 'var(--text-secondary)' }}
             >
-              Live checkout links directly when VITE_CHECKOUT_URL is configured for PayMongo,
-              LemonSqueezy, Gumroad, or Stripe.
+              Online checkout will open once payment is connected by the app owner. You can try
+              every Pro feature locally below right now.
             </p>
           )}
 

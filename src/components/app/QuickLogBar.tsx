@@ -316,12 +316,12 @@ export function QuickLogBar({
   const canSave = draft !== null && validateDraft(draft) === null;
 
   return (
-    <section aria-label="Quick log entry" className="barya-card p-4 sm:p-5">
-      <form onSubmit={handleSubmit} className="space-y-3">
+    <section aria-label="Quick log entry" className="barya-card p-3 md:p-5">
+      <form onSubmit={handleSubmit} className="space-y-2 md:space-y-3">
         <div>
           <label
             htmlFor={inputId}
-            className="mb-1.5 block text-sm font-medium text-[var(--text-primary)]"
+            className="mb-1 block text-xs font-medium text-[var(--text-secondary)] md:mb-1.5 md:text-sm md:text-[var(--text-primary)]"
           >
             Log an expense, income, transfer, or utang
           </label>
@@ -373,7 +373,7 @@ export function QuickLogBar({
                   disabled
                   title="Voice input unavailable in this browser"
                   aria-label="Voice input unavailable in this browser"
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 text-[var(--text-muted)] opacity-60"
+                  className="inline-flex min-h-11 min-w-11 cursor-not-allowed items-center justify-center rounded-[var(--radius-md)] border border-[var(--btn-disabled-border)] bg-[var(--btn-disabled-bg)] px-3 text-[var(--btn-disabled-text)]"
                 >
                   <MicOff className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </button>
@@ -382,7 +382,7 @@ export function QuickLogBar({
               <button
                 type="submit"
                 disabled={!canSave}
-                className="barya-btn-primary inline-flex flex-1 items-center justify-center gap-2 px-4 text-sm sm:flex-none disabled:cursor-not-allowed disabled:opacity-50"
+                className="barya-btn-primary inline-flex flex-1 items-center justify-center gap-2 px-4 text-sm sm:flex-none"
               >
                 <Check className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>Save entry</span>
@@ -660,8 +660,8 @@ export function QuickLogBar({
         )}
 
         {/* Learned 1-Tap Habit Chips or Starter Examples */}
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="text-xs font-medium text-[var(--text-muted)]">
+        <div className="barya-scroll-strip flex flex-nowrap items-center gap-2 overflow-x-auto py-0.5 md:flex-wrap md:overflow-visible">
+          <span className="shrink-0 whitespace-nowrap text-xs font-medium text-[var(--text-muted)]">
             {habitChips.length > 0 ? 'Quick habits:' : 'Try an example:'}
           </span>
           {habitChips.length > 0
@@ -670,7 +670,7 @@ export function QuickLogBar({
                   key={chip.id}
                   type="button"
                   onClick={() => handlePickChip(chip.prefillText)}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 text-sm text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
                 >
                   <span>{chip.label}</span>
                   <span className="font-money text-xs text-[var(--text-secondary)]">
@@ -683,7 +683,7 @@ export function QuickLogBar({
                   key={example.id}
                   type="button"
                   onClick={() => handlePickChip(example.text)}
-                  className="inline-flex min-h-11 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 text-sm text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+                  className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 text-sm text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
                 >
                   {example.label}
                 </button>

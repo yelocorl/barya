@@ -302,7 +302,7 @@ export function WalletsView({
   return (
     <div className="space-y-6">
       {/* Liquid Summary Header */}
-      <section aria-labelledby="wallets-heading" className="barya-card p-5 sm:p-6">
+      <section aria-labelledby="wallets-heading" className="border-b border-[var(--border-subtle)] pb-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
             <h1
@@ -637,7 +637,7 @@ export function WalletsView({
             <button
               type="submit"
               disabled={activeWallets.length < 2}
-              className="barya-btn-secondary inline-flex items-center gap-2 px-4 text-sm disabled:opacity-50"
+              className="barya-btn-secondary inline-flex items-center gap-2 px-4 text-sm"
             >
               <ArrowLeftRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Record transfer</span>
@@ -875,9 +875,14 @@ export function WalletsView({
                   ) : (
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-[var(--text-primary)]">
+                        <p className="break-words text-sm font-medium text-[var(--text-primary)]">
                           {tx.description}
-                          {tx.counterparty ? ` (${tx.counterparty})` : ''}
+                          {tx.counterparty &&
+                          !tx.description
+                            .toLowerCase()
+                            .includes(tx.counterparty.toLowerCase())
+                            ? ` (${tx.counterparty})`
+                            : ''}
                         </p>
                         <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[var(--text-muted)]">
                           <span>{categoryLabel}</span>

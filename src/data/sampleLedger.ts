@@ -42,22 +42,20 @@ function createStarterWallets(
   ];
 }
 
-function clampToMonthStart(dateStr: string, monthKey: string): string {
-  const firstOfMonth = `${monthKey}-01`;
-  return dateStr < firstOfMonth ? firstOfMonth : dateStr;
-}
-
 export function createSampleLedger(referenceDate: Date = new Date()): LedgerState {
   const todayStr = toLocalDateString(referenceDate);
   const monthKey = getMonthKey(referenceDate);
   const createdIso = referenceDate.toISOString();
 
+  // Anchor sample history cleanly across real prior calendar dates (including
+  // across month boundaries when opened on days 1-7) so today only carries one
+  // light morning coffee and Safe-to-Spend starts healthy on every day of the month.
   const d0 = todayStr;
   const d1 = addDays(todayStr, -1);
   const d2 = addDays(todayStr, -2);
-  const d3 = clampToMonthStart(addDays(todayStr, -3), monthKey);
-  const d5 = clampToMonthStart(addDays(todayStr, -5), monthKey);
-  const d7 = clampToMonthStart(addDays(todayStr, -7), monthKey);
+  const d3 = addDays(todayStr, -3);
+  const d5 = addDays(todayStr, -5);
+  const d7 = addDays(todayStr, -7);
   const lastWeekDay = addDays(todayStr, -8);
 
   const wallets = createStarterWallets(referenceDate, {
@@ -155,22 +153,22 @@ export function createSampleLedger(referenceDate: Date = new Date()): LedgerStat
     {
       id: 'tx-sample-today-coffee',
       kind: 'expense',
-      amount: 165,
+      amount: 145,
       description: 'Iced latte',
       category: 'coffee',
       walletId: 'w-gcash',
       date: d0,
       createdAt: createdIso,
-      rawInput: 'iced latte 165 gcash',
+      rawInput: 'iced latte 145 gcash',
     },
     {
-      id: 'tx-sample-today-angkas',
+      id: 'tx-sample-d1-angkas',
       kind: 'expense',
       amount: 120,
       description: 'Angkas to office',
       category: 'transport',
       walletId: 'w-cash',
-      date: d0,
+      date: d1,
       createdAt: createdIso,
       rawInput: 'angkas to office 120 cash',
     },
@@ -201,13 +199,13 @@ export function createSampleLedger(referenceDate: Date = new Date()): LedgerStat
     {
       id: 'tx-sample-d2-coffee',
       kind: 'expense',
-      amount: 165,
+      amount: 145,
       description: 'Iced latte',
       category: 'coffee',
       walletId: 'w-gcash',
       date: d2,
       createdAt: createdIso,
-      rawInput: 'iced latte 165 gcash',
+      rawInput: 'iced latte 145 gcash',
     },
     {
       id: 'tx-sample-d2-angkas',
@@ -279,7 +277,7 @@ export function createSampleLedger(referenceDate: Date = new Date()): LedgerStat
     {
       id: 'tx-sample-lastweek-coffee',
       kind: 'expense',
-      amount: 165,
+      amount: 145,
       description: 'Iced latte',
       category: 'coffee',
       walletId: 'w-gcash',

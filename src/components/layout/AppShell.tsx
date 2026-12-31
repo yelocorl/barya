@@ -248,7 +248,7 @@ export function AppShell({
                           }
                         : {
                             backgroundColor: 'transparent',
-                            color: 'var(--text-muted)',
+                            color: 'var(--text-secondary)',
                           }
                     }
                   >
@@ -287,7 +287,7 @@ export function AppShell({
       <div className="flex min-w-0 flex-col">
         {/* Mobile sticky top header */}
         <header
-          className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b px-4 py-2 lg:hidden"
+          className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b px-4 py-1.5 lg:hidden"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-subtle)',
@@ -356,7 +356,7 @@ export function AppShell({
 
         {/* Page workspace */}
         <main id="main-content" className="min-w-0 flex-1 pb-24 lg:pb-12">
-          <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
+          <div className="mx-auto w-full max-w-6xl px-4 py-2.5 sm:px-6 md:py-5 lg:px-8 lg:py-8">
             {children}
           </div>
         </main>

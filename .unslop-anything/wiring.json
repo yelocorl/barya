@@ -1,0 +1,1539 @@
+{
+  "version": 1,
+  "targets": [
+    "src",
+    "index.html"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "src/App.tsx",
+      "file": "src/App.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onOpenApp handleOpenApp",
+      "line": 199,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onCommitHeroEntry handleCommitHeroEntry",
+      "line": 200,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onCurrencyChange handleCurrencyChange",
+      "line": 202,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onToggleTheme handleToggleTheme",
+      "line": 204,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onToggleProPreview store.setProUnlocked",
+      "line": 206,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSelectTab navigateTo",
+      "line": 214,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onGoLanding handleGoLanding",
+      "line": 215,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onToggleTheme handleToggleTheme",
+      "line": 217,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onCurrencyChange handleCurrencyChange",
+      "line": 219,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onOpenUpgrade handleOpenUpgrade",
+      "line": 221,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onOpenShareCard setShareOpen",
+      "line": 222,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onCommitEntry store.addFromParsed",
+      "line": 232,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onUpdateTransaction store.updateTransaction",
+      "line": 233,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onDeleteTransaction store.deleteTransaction",
+      "line": 234,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onOpenShareCard setShareOpen",
+      "line": 235,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onNavigateTab navigateTo",
+      "line": 236,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onAddWallet store.addWallet",
+      "line": 244,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onArchiveWallet store.archiveWallet",
+      "line": 245,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onTransfer store.transferBetweenWallets",
+      "line": 246,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onUpdateTransaction store.updateTransaction",
+      "line": 247,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onDeleteTransaction store.deleteTransaction",
+      "line": 248,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onRequestUpgrade handleOpenUpgrade",
+      "line": 249,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onAddUtang store.addUtang",
+      "line": 256,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSettleUtang store.settleUtang",
+      "line": 257,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onDeleteUtang store.deleteUtang",
+      "line": 258,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onAddBill store.addBill",
+      "line": 266,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMarkBillPaid store.markBillPaid",
+      "line": 267,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onToggleBillActive store.toggleBillActive",
+      "line": 268,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onDeleteBill store.deleteBill",
+      "line": 269,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onRequestUpgrade handleOpenUpgrade",
+      "line": 270,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onUpdateSettings store.updateSettings",
+      "line": 277,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSetProUnlocked store.setProUnlocked",
+      "line": 278,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onLoadSampleMonth store.loadSampleMonth",
+      "line": 279,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onStartFresh store.startFresh",
+      "line": 280,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onImportLedger store.importLedger",
+      "line": 281,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onOpenUpgrade handleOpenUpgrade",
+      "line": 282,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setShareOpen",
+      "line": 290,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onRequestUpgrade setShareOpen",
+      "line": 296,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setUpgradeModal",
+      "line": 304,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onToggleProPreview store.setProUnlocked",
+      "line": 307,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onUndo store.undoLastAction",
+      "line": 314,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onDismiss store.dismissUndo",
+      "line": 315,
+      "file": "src/App.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/app/BillsView.tsx",
+      "file": "src/components/app/BillsView.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onMarkBillPaid",
+      "line": 288,
+      "file": "src/components/app/BillsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onToggleBillActive",
+      "line": 298,
+      "file": "src/components/app/BillsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onDeleteBill",
+      "line": 317,
+      "file": "src/components/app/BillsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleAddBillSubmit",
+      "line": 340,
+      "file": "src/components/app/BillsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setName",
+      "line": 370,
+      "file": "src/components/app/BillsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setAmount",
+      "line": 390,
+      "file": "src/components/app/BillsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDueDay",
+      "line": 410,
+      "file": "src/components/app/BillsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setFrequency",
+      "line": 425,
+      "file": "src/components/app/BillsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setCategory",
+      "line": 444,
+      "file": "src/components/app/BillsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setWalletId",
+      "line": 465,
+      "file": "src/components/app/BillsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onRequestUpgrade",
+      "line": 606,
+      "file": "src/components/app/BillsView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "bills-heading",
+      "line": 196,
+      "file": "src/components/app/BillsView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "recurring-bills-heading",
+      "line": 225,
+      "file": "src/components/app/BillsView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "add-bill-heading",
+      "line": 334,
+      "file": "src/components/app/BillsView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "runway-heading",
+      "line": 492,
+      "file": "src/components/app/BillsView.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/app/QuickLogBar.tsx",
+      "file": "src/components/app/QuickLogBar.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleSubmit",
+      "line": 320,
+      "file": "src/components/app/QuickLogBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange handleInputChange",
+      "line": 335,
+      "file": "src/components/app/QuickLogBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleClear",
+      "line": 343,
+      "file": "src/components/app/QuickLogBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleToggleVoice",
+      "line": 356,
+      "file": "src/components/app/QuickLogBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange const",
+      "line": 452,
+      "file": "src/components/app/QuickLogBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange const",
+      "line": 490,
+      "file": "src/components/app/QuickLogBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setOverrides",
+      "line": 513,
+      "file": "src/components/app/QuickLogBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setOverrides",
+      "line": 542,
+      "file": "src/components/app/QuickLogBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setOverrides",
+      "line": 570,
+      "file": "src/components/app/QuickLogBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setOverrides",
+      "line": 592,
+      "file": "src/components/app/QuickLogBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setOverrides",
+      "line": 620,
+      "file": "src/components/app/QuickLogBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setOverrides",
+      "line": 642,
+      "file": "src/components/app/QuickLogBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handlePickChip",
+      "line": 672,
+      "file": "src/components/app/QuickLogBar.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handlePickChip",
+      "line": 685,
+      "file": "src/components/app/QuickLogBar.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/app/SettingsView.tsx",
+      "file": "src/components/app/SettingsView.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleSaveBudgetSettings",
+      "line": 229,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setMonthlyBudget",
+      "line": 262,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setPaydayDaysText",
+      "line": 278,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setExpectedPaydayIncome",
+      "line": 298,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setUserName",
+      "line": 314,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onUpdateSettings",
+      "line": 353,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onUpdateSettings",
+      "line": 386,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onUpdateSettings",
+      "line": 413,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onOpenUpgrade",
+      "line": 469,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onSetProUnlocked",
+      "line": 478,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleExportCsv",
+      "line": 515,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleExportJson",
+      "line": 527,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleTriggerImport",
+      "line": 539,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange handleImportFileChange",
+      "line": 553,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setConfirmResetMode",
+      "line": 582,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setConfirmResetMode",
+      "line": 591,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setConfirmResetMode",
+      "line": 608,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleConfirmDataReset",
+      "line": 615,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "settings-heading",
+      "line": 210,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "budget-settings-heading",
+      "line": 223,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "preferences-heading",
+      "line": 334,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "pro-backup-heading",
+      "line": 446,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "data-controls-heading",
+      "line": 565,
+      "file": "src/components/app/SettingsView.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/app/TodayView.tsx",
+      "file": "src/components/app/TodayView.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onCommit onCommitEntry",
+      "line": 214,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onOpenShareCard",
+      "line": 262,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onNavigateTab",
+      "line": 270,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleAskSubmit",
+      "line": 340,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setQuestionInput",
+      "line": 348,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleRunSuggestedQuestion",
+      "line": 366,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setActiveQuestion",
+      "line": 400,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleRunSuggestedQuestion",
+      "line": 444,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onNavigateTab",
+      "line": 467,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleSaveEdit",
+      "line": 491,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEditDesc",
+      "line": 511,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEditAmount",
+      "line": 529,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEditCategory",
+      "line": 543,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEditWalletId",
+      "line": 563,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEditDate",
+      "line": 587,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick cancelEdit",
+      "line": 594,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick startEdit",
+      "line": 635,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onDeleteTransaction",
+      "line": 643,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "safe-to-spend-heading",
+      "line": 223,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "ask-barya-heading",
+      "line": 330,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "recent-activity-heading",
+      "line": 460,
+      "file": "src/components/app/TodayView.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/app/UndoToast.tsx",
+      "file": "src/components/app/UndoToast.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseEnter setPaused",
+      "line": 38,
+      "file": "src/components/app/UndoToast.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onMouseLeave setPaused",
+      "line": 39,
+      "file": "src/components/app/UndoToast.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onFocus setPaused",
+      "line": 40,
+      "file": "src/components/app/UndoToast.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onBlur setPaused",
+      "line": 41,
+      "file": "src/components/app/UndoToast.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onUndo",
+      "line": 50,
+      "file": "src/components/app/UndoToast.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onDismiss",
+      "line": 58,
+      "file": "src/components/app/UndoToast.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/app/UtangView.tsx",
+      "file": "src/components/app/UtangView.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setReminderLanguage",
+      "line": 253,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setReminderLanguage",
+      "line": 265,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setActiveDirection",
+      "line": 287,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setActiveDirection",
+      "line": 306,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setShowSettled",
+      "line": 343,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleCopyReminder",
+      "line": 393,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick openSettlePanel",
+      "line": 411,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onDeleteUtang",
+      "line": 420,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onFocus e.currentTarget.select",
+      "line": 453,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleConfirmSettle",
+      "line": 461,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSettleWalletId",
+      "line": 489,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSettleDate",
+      "line": 511,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSettlingId",
+      "line": 520,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onDeleteUtang",
+      "line": 576,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleAddUtangSubmit",
+      "line": 600,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setPerson",
+      "line": 630,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDirection",
+      "line": 646,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setAmount",
+      "line": 668,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setReason",
+      "line": 685,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDate",
+      "line": 702,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDueDate",
+      "line": 718,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setRecordWalletMovement",
+      "line": 729,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setOriginWalletId",
+      "line": 743,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "utang-heading",
+      "line": 237,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "open-utang-heading",
+      "line": 333,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "add-utang-heading",
+      "line": 594,
+      "file": "src/components/app/UtangView.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/app/WalletsView.tsx",
+      "file": "src/components/app/WalletsView.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onArchiveWallet",
+      "line": 356,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleAddWalletSubmit",
+      "line": 404,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setWalletName",
+      "line": 434,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setWalletKind",
+      "line": 450,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setOpeningBalance",
+      "line": 474,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setWalletAliases",
+      "line": 490,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleTransferSubmit",
+      "line": 522,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setFromWalletId",
+      "line": 551,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setToWalletId",
+      "line": 572,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setTransferAmount",
+      "line": 597,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setTransferDate",
+      "line": 614,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setTransferNote",
+      "line": 630,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setSearchQuery",
+      "line": 677,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setFilterWalletId",
+      "line": 690,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setFilterCategory",
+      "line": 710,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setSearchQuery",
+      "line": 727,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleSaveEdit",
+      "line": 758,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEditDesc",
+      "line": 778,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEditAmount",
+      "line": 796,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEditCategory",
+      "line": 810,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEditWalletId",
+      "line": 830,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setEditDate",
+      "line": 853,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setEditingId",
+      "line": 860,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick startEdit",
+      "line": 901,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onDeleteTransaction",
+      "line": 909,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "wallets-heading",
+      "line": 309,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "add-wallet-heading",
+      "line": 392,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "transfer-heading",
+      "line": 515,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "ledger-history-heading",
+      "line": 653,
+      "file": "src/components/app/WalletsView.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/landing/LandingPage.tsx",
+      "file": "src/components/landing/LandingPage.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "#landing-main",
+      "line": 185,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "#/",
+      "line": 199,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "#/app/today",
+      "line": 258,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "#/app/today",
+      "line": 477,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "#/app/today",
+      "line": 719,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "#/app/today",
+      "line": 840,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "#/app/settings",
+      "line": 848,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onCurrencyChange",
+      "line": 224,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onToggleTheme",
+      "line": 246,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleOpenAppLink",
+      "line": 259,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmit handleHeroSubmit",
+      "line": 293,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChange setDraftInput",
+      "line": 308,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setDraftInput",
+      "line": 355,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleOpenAppLink",
+      "line": 478,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleOpenAppLink",
+      "line": 720,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onToggleProPreview",
+      "line": 806,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleOpenAppLink",
+      "line": 841,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleOpenAppLink",
+      "line": 849,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "landing-main",
+      "line": 268,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "hero-try-input",
+      "line": 305,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "pricing",
+      "line": 660,
+      "file": "src/components/landing/LandingPage.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/layout/AppShell.tsx",
+      "file": "src/components/layout/AppShell.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "#main-content",
+      "line": 100,
+      "file": "src/components/layout/AppShell.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "#/",
+      "line": 115,
+      "file": "src/components/layout/AppShell.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "#/",
+      "line": 276,
+      "file": "src/components/layout/AppShell.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "#/",
+      "line": 297,
+      "file": "src/components/layout/AppShell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleLandingClick",
+      "line": 116,
+      "file": "src/components/layout/AppShell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleTabClick",
+      "line": 134,
+      "file": "src/components/layout/AppShell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onOpenShareCard",
+      "line": 187,
+      "file": "src/components/layout/AppShell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onOpenUpgrade",
+      "line": 196,
+      "file": "src/components/layout/AppShell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onCurrencyChange",
+      "line": 241,
+      "file": "src/components/layout/AppShell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onToggleTheme",
+      "line": 263,
+      "file": "src/components/layout/AppShell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleLandingClick",
+      "line": 277,
+      "file": "src/components/layout/AppShell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleLandingClick",
+      "line": 298,
+      "file": "src/components/layout/AppShell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onOpenShareCard",
+      "line": 309,
+      "file": "src/components/layout/AppShell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onToggleTheme",
+      "line": 318,
+      "file": "src/components/layout/AppShell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onOpenUpgrade",
+      "line": 331,
+      "file": "src/components/layout/AppShell.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleTabClick",
+      "line": 383,
+      "file": "src/components/layout/AppShell.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "main-content",
+      "line": 358,
+      "file": "src/components/layout/AppShell.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/layout/formatCurrency.ts",
+      "file": "src/components/layout/formatCurrency.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/layout/ProUpgradeModal.tsx",
+      "file": "src/components/layout/ProUpgradeModal.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 67,
+      "file": "src/components/layout/ProUpgradeModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 100,
+      "file": "src/components/layout/ProUpgradeModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onToggleProPreview",
+      "line": 213,
+      "file": "src/components/layout/ProUpgradeModal.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/mascot/PipitMascot.tsx",
+      "file": "src/components/mascot/PipitMascot.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/share/renderVibeCard.ts",
+      "file": "src/components/share/renderVibeCard.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/share/ShareCardModal.tsx",
+      "file": "src/components/share/ShareCardModal.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 186,
+      "file": "src/components/share/ShareCardModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick onClose",
+      "line": 219,
+      "file": "src/components/share/ShareCardModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick setPrivacyShield",
+      "line": 270,
+      "file": "src/components/share/ShareCardModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleSelectTheme",
+      "line": 320,
+      "file": "src/components/share/ShareCardModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClick handleDownloadPng",
+      "line": 376,
+      "file": "src/components/share/ShareCardModal.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/data/sampleLedger.ts",
+      "file": "src/data/sampleLedger.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/engine/backup.ts",
+      "file": "src/engine/backup.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/engine/calculations.ts",
+      "file": "src/engine/calculations.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/engine/money.ts",
+      "file": "src/engine/money.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/engine/nlpParser.ts",
+      "file": "src/engine/nlpParser.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/engine/qaEngine.ts",
+      "file": "src/engine/qaEngine.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/index.css",
+      "file": "src/index.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/main.tsx",
+      "file": "src/main.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/store/useLedgerStore.ts",
+      "file": "src/store/useLedgerStore.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/styles/tokens.css",
+      "file": "src/styles/tokens.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/types/ledger.ts",
+      "file": "src/types/ledger.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "index.html",
+      "file": "index.html",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "./favicon.svg",
+      "line": 12,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "./manifest.webmanifest",
+      "line": 13,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://fonts.googleapis.com",
+      "line": 14,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://fonts.gstatic.com",
+      "line": 15,
+      "file": "index.html"
+    },
+    {
+      "kind": "link",
+      "value": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap",
+      "line": 17,
+      "file": "index.html"
+    },
+    {
+      "kind": "id",
+      "value": "root",
+      "line": 22,
+      "file": "index.html"
+    }
+  ]
+}

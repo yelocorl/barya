@@ -22,7 +22,12 @@ import {
   loadInitialState,
   persistLedgerState,
 } from '@/store/useLedgerStore';
-import { calculateWalletBalances } from '@/engine/calculations';
+import {
+  calculateSafeToSpend,
+  calculateWalletBalances,
+  deriveVibeSummary,
+} from '@/engine/calculations';
+import { answerQuestion } from '@/engine/qaEngine';
 import { parseNaturalInput } from '@/engine/nlpParser';
 
 const REF_DATE = new Date(2026, 4, 15, 11, 0, 0); // 2026-05-15
@@ -90,6 +95,37 @@ describe('sampleLedger and freshLedger', () => {
     expect(fresh.transactions).toHaveLength(0);
     expect(fresh.utangs).toHaveLength(0);
     expect(fresh.bills).toHaveLength(0);
+  });
+
+  it('Day-1 regression (2027-01-01): does not collapse prior transactions onto Jan 1 and keeps Safe-to-Spend healthy with real week comparison', () => {
+    const jan1 = new Date(2027, 0, 1, 10, 0, 0);
+    const sample = createSampleLedger(jan1);
+
+    const todayExpenses = sample.transactions.filter(
+      (tx) => tx.kind === 'expense' && tx.date === '2027-01-01',
+    );
+    expect(todayExpenses).toHaveLength(1);
+    expect(todayExpenses[0].category).toBe('coffee');
+    expect(todayExpenses[0].amount).toBe(145);
+
+    const priorMonthTxs = sample.transactions.filter((tx) => tx.date < '2027-01-01');
+    expect(priorMonthTxs.length).toBeGreaterThanOrEqual(8);
+
+    // Days 1..6 of the month all stay genuinely healthy on first run
+    for (let day = 1; day <= 6; day += 1) {
+      const ref = new Date(2027, 0, day, 10, 0, 0);
+      const daySample = createSampleLedger(ref);
+      const breakdown = calculateSafeToSpend(daySample, ref);
+      const vibe = deriveVibeSummary(daySample, ref);
+      expect(breakdown.safeToSpendToday).toBeGreaterThan(0);
+      expect(breakdown.status).toBe('healthy');
+      expect(vibe.healthGrade).not.toBe('Reset');
+    }
+
+    const weekAnswer = answerQuestion('Compare this week vs last week', sample, jan1);
+    expect(weekAnswer.intent).toBe('week_comparison');
+    expect(weekAnswer.citations.length).toBeGreaterThan(0);
+    expect(weekAnswer.detail).not.toContain('across 0 expense(s)');
   });
 });
 

@@ -189,7 +189,7 @@ export function BillsView({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <section aria-labelledby="bills-heading" className="barya-card p-5 sm:p-6">
+      <section aria-labelledby="bills-heading" className="border-b border-[var(--border-subtle)] pb-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
             <h1
@@ -243,7 +243,7 @@ export function BillsView({
               return (
                 <li
                   key={bill.id}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3.5 first:pt-0 last:pb-0"
+                  className="flex flex-col gap-3 py-3.5 first:pt-0 last:pb-0 md:flex-row md:items-center md:justify-between md:gap-4"
                 >
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2">
@@ -257,11 +257,11 @@ export function BillsView({
                         {bill.name}
                       </p>
                       {!bill.active ? (
-                        <span className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-muted)]">
+                        <span className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-muted)] md:hidden">
                           Paused
                         </span>
                       ) : isPaidThisMonth ? (
-                        <span className="rounded-full bg-[var(--accent-jade-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent-jade-text)]">
+                        <span className="rounded-full bg-[var(--accent-jade-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent-jade-text)] md:hidden">
                           Paid this month
                         </span>
                       ) : (
@@ -277,49 +277,62 @@ export function BillsView({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-money text-base font-semibold text-[var(--text-primary)]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 md:flex-nowrap md:justify-end md:gap-3">
+                    <span className="font-money text-base font-semibold text-[var(--text-primary)] md:w-28 md:shrink-0 md:text-right">
                       {formatMoney(bill.amount, currency)}
                     </span>
 
-                    {bill.active && !isPaidThisMonth && (
+                    <div className="flex flex-wrap items-center gap-2 md:flex-nowrap">
+                      <div className="md:flex md:w-36 md:shrink-0 md:justify-end">
+                        {bill.active && !isPaidThisMonth ? (
+                          <button
+                            type="button"
+                            onClick={() => onMarkBillPaid(bill.id, bill.walletId)}
+                            className="barya-btn-primary inline-flex items-center justify-center gap-1.5 whitespace-nowrap px-3.5 text-xs md:w-full"
+                          >
+                            <Check className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                            <span>Mark bill paid</span>
+                          </button>
+                        ) : bill.active && isPaidThisMonth ? (
+                          <span className="hidden min-h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] bg-[var(--accent-jade-soft)] px-3 text-xs font-semibold text-[var(--accent-jade-text)] md:inline-flex">
+                            <Check className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                            <span>Paid this month</span>
+                          </span>
+                        ) : (
+                          <span className="hidden min-h-11 w-full items-center justify-center whitespace-nowrap rounded-[var(--radius-md)] bg-[var(--bg-subtle)] px-3 text-xs font-medium text-[var(--text-muted)] md:inline-flex">
+                            Paused
+                          </span>
+                        )}
+                      </div>
+
                       <button
                         type="button"
-                        onClick={() => onMarkBillPaid(bill.id, bill.walletId)}
-                        className="barya-btn-primary inline-flex items-center gap-1.5 px-3.5 text-xs"
+                        onClick={() => onToggleBillActive(bill.id)}
+                        aria-label={bill.active ? `Pause ${bill.name}` : `Resume ${bill.name}`}
+                        className="barya-btn-secondary inline-flex items-center justify-center gap-1.5 px-3 text-xs md:w-24 md:shrink-0"
                       >
-                        <Check className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                        <span>Mark bill paid</span>
+                        {bill.active ? (
+                          <>
+                            <Pause className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                            <span>Pause</span>
+                          </>
+                        ) : (
+                          <>
+                            <Play className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                            <span>Resume</span>
+                          </>
+                        )}
                       </button>
-                    )}
 
-                    <button
-                      type="button"
-                      onClick={() => onToggleBillActive(bill.id)}
-                      aria-label={bill.active ? `Pause ${bill.name}` : `Resume ${bill.name}`}
-                      className="barya-btn-secondary inline-flex items-center gap-1.5 px-3 text-xs"
-                    >
-                      {bill.active ? (
-                        <>
-                          <Pause className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                          <span>Pause</span>
-                        </>
-                      ) : (
-                        <>
-                          <Play className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                          <span>Resume</span>
-                        </>
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => onDeleteBill(bill.id)}
-                      aria-label={`Delete ${bill.name}`}
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-danger-soft)] hover:text-[var(--accent-danger-text)]"
-                    >
-                      <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteBill(bill.id)}
+                        aria-label={`Delete ${bill.name}`}
+                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-sm)] text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-danger-soft)] hover:text-[var(--accent-danger-text)]"
+                      >
+                        <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
                 </li>
               );

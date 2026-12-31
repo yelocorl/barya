@@ -17,6 +17,7 @@ import {
   derivePipitMood,
   deriveVibeSummary,
 } from '@/engine/calculations';
+import { createSampleLedger } from '@/data/sampleLedger';
 
 function makeBaseState(overrides?: Partial<LedgerState>): LedgerState {
   return {
@@ -599,5 +600,70 @@ describe('habit chips, streak, Pipit mood, vibe summary, and reminders', () => {
     expect(english).toContain('$500');
     expect(english).toContain('Samgyup dinner');
     expect(english).not.toContain('—');
+  });
+
+  it('Day-1 regression (2027-01-01): first-run sample opens healthy with A/A+ grade and everyday-only habit chips', () => {
+    const jan1 = new Date(2027, 0, 1, 10, 0, 0);
+    const sample = createSampleLedger(jan1);
+
+    const breakdown = calculateSafeToSpend(sample, jan1);
+    expect(breakdown.spentToday).toBe(145);
+    expect(breakdown.safeToSpendToday).toBeGreaterThan(0);
+    expect(breakdown.status).toBe('healthy');
+
+    const vibe = deriveVibeSummary(sample, jan1);
+    expect(vibe.healthGrade).not.toBe('Reset');
+    expect(['A+', 'A']).toContain(vibe.healthGrade);
+    expect(vibe.mood).toBe('celebrating');
+    expect(vibe.streakDays).toBeGreaterThanOrEqual(3);
+
+    const chips = deriveHabitChips(sample, 5);
+    expect(chips.length).toBeGreaterThanOrEqual(3);
+    expect(chips.every((chip) => chip.category !== 'bills')).toBe(true);
+    expect(chips.map((chip) => chip.label)).not.toContain('Meralco');
+    expect(chips.map((chip) => chip.label)).not.toContain('Puregold groceries');
+    expect(chips.map((chip) => chip.label)).toEqual(
+      expect.arrayContaining(['Iced latte', 'Angkas to office', 'Jollibee lunch']),
+    );
+  });
+
+  it('deriveHabitChips excludes recurring bill payments even when repeated', () => {
+    const txs: Transaction[] = [
+      {
+        id: 'b-1',
+        kind: 'expense',
+        amount: 3200,
+        description: 'Meralco',
+        category: 'bills',
+        walletId: 'w-bpi',
+        billId: 'bill-meralco',
+        date: '2026-04-10',
+        createdAt: '2026-04-10T09:00:00.000Z',
+      },
+      {
+        id: 'b-2',
+        kind: 'expense',
+        amount: 3250,
+        description: 'Meralco',
+        category: 'bills',
+        walletId: 'w-bpi',
+        billId: 'bill-meralco',
+        date: '2026-05-10',
+        createdAt: '2026-05-10T09:00:00.000Z',
+      },
+      {
+        id: 'c-1',
+        kind: 'expense',
+        amount: 145,
+        description: 'Iced coffee',
+        category: 'coffee',
+        walletId: 'w-gcash',
+        date: '2026-05-12',
+        createdAt: '2026-05-12T08:00:00.000Z',
+      },
+    ];
+
+    const chips = deriveHabitChips(makeBaseState({ transactions: txs }), 5);
+    expect(chips.map((c) => c.label)).toEqual(['Iced coffee']);
   });
 });

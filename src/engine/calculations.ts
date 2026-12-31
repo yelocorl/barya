@@ -452,6 +452,13 @@ export function calculateCashflowRunway(
   };
 }
 
+const EVERYDAY_HABIT_CATEGORIES: ReadonlySet<CategoryId> = new Set([
+  'coffee',
+  'food',
+  'transport',
+  'leisure',
+]);
+
 export function deriveHabitChips(state: LedgerState, limit: number = 5): HabitChip[] {
   if (limit <= 0) {
     return [];
@@ -468,6 +475,8 @@ export function deriveHabitChips(state: LedgerState, limit: number = 5): HabitCh
 
   for (const tx of state.transactions) {
     if (tx.kind !== 'expense') continue;
+    // Exclude monthly/recurring bills from quick daily habit chips
+    if (tx.category === 'bills' || Boolean(tx.billId)) continue;
     const normalizedKey = tx.description.trim().toLowerCase();
     if (!normalizedKey) continue;
 
@@ -485,17 +494,49 @@ export function deriveHabitChips(state: LedgerState, limit: number = 5): HabitCh
     }
   }
 
-  const sorted = Array.from(groups.entries()).sort((a, b) => {
+  const compareEntries = (
+    a: [string, { frequency: number; latest: Transaction }],
+    b: [string, { frequency: number; latest: Transaction }],
+  ): number => {
     if (b[1].frequency !== a[1].frequency) {
       return b[1].frequency - a[1].frequency;
+    }
+    const aEveryday = EVERYDAY_HABIT_CATEGORIES.has(a[1].latest.category) ? 1 : 0;
+    const bEveryday = EVERYDAY_HABIT_CATEGORIES.has(b[1].latest.category) ? 1 : 0;
+    if (bEveryday !== aEveryday) {
+      return bEveryday - aEveryday;
     }
     if (b[1].latest.date !== a[1].latest.date) {
       return b[1].latest.date.localeCompare(a[1].latest.date);
     }
     return a[1].latest.description.localeCompare(b[1].latest.description);
-  });
+  };
 
-  return sorted.slice(0, limit).map(([key, entry]) => {
+  const allEntries = Array.from(groups.entries());
+  const recurring = allEntries
+    .filter(([, entry]) => entry.frequency >= 2)
+    .sort(compareEntries);
+
+  let selected: Array<[string, { frequency: number; latest: Transaction }]>;
+  if (recurring.length >= 3) {
+    // Prefer true repeat habits without padding with one-off bulk errands
+    selected = recurring.slice(0, limit);
+  } else {
+    const oneOffEveryday = allEntries
+      .filter(
+        ([, entry]) =>
+          entry.frequency === 1 &&
+          !(entry.latest.category === 'groceries' && entry.latest.amount >= 800),
+      )
+      .sort(compareEntries);
+    const fillTarget = Math.min(limit, 3);
+    selected = [...recurring, ...oneOffEveryday].slice(0, fillTarget);
+    if (selected.length === 0) {
+      selected = allEntries.sort(compareEntries).slice(0, fillTarget);
+    }
+  }
+
+  return selected.map(([key, entry]) => {
     const { latest, frequency } = entry;
     const wallet = walletById.get(latest.walletId);
     const walletToken = wallet ? wallet.name.toLowerCase() : '';

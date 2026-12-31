@@ -26,6 +26,9 @@
   --btn-primary-bg: #c2410c;
   --btn-primary-hover: #9a3412;
   --btn-primary-text: #faf7f2;
+  --btn-disabled-bg: #ebe3d6;
+  --btn-disabled-text: #5c564e;
+  --btn-disabled-border: #d5c9b8;
 
   --accent-jade: #0f766e;
   --accent-jade-soft: #e6f4f1;
@@ -85,6 +88,9 @@
   --btn-primary-bg: #f97316;
   --btn-primary-hover: #fb923c;
   --btn-primary-text: #161412;
+  --btn-disabled-bg: #2e2924;
+  --btn-disabled-text: #b8aea3;
+  --btn-disabled-border: #463e36;
 
   --accent-jade: #14b8a6;
   --accent-jade-soft: #133531;

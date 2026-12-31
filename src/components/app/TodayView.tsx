@@ -206,7 +206,7 @@ export function TodayView({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3 md:space-y-6">
       <QuickLogBar
         wallets={state.wallets}
         currency={currency}
@@ -215,25 +215,41 @@ export function TodayView({
       />
 
       {/* Answer-First Hero: Safe to Spend Today */}
-      <section aria-labelledby="safe-to-spend-heading" className="barya-card p-5 sm:p-6">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2.5">
+      <section aria-labelledby="safe-to-spend-heading" className="barya-card p-3.5 md:p-6">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-2.5 sm:items-center md:gap-x-6 md:gap-y-3">
+          <div className="min-w-0 space-y-1.5 md:space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h1
                 id="safe-to-spend-heading"
-                className="font-display text-xl font-semibold text-[var(--text-primary)] sm:text-2xl"
+                className="font-display text-xl font-semibold text-[var(--text-primary)] md:text-2xl"
               >
                 Safe to Spend Today
               </h1>
               <span
-                className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${statusPill.className}`}
+                className={`inline-flex items-center rounded-full px-3 py-0.5 text-xs font-semibold md:py-1 ${statusPill.className}`}
               >
                 {statusPill.label}
               </span>
             </div>
 
-            <p className="font-money text-4xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+            <p className="font-money text-4xl font-semibold tracking-tight text-[var(--text-primary)] md:text-5xl">
               {formatMoney(breakdown.safeToSpendToday, currency)}
+            </p>
+          </div>
+
+          <div className="flex shrink-0 flex-col items-end md:row-span-2 md:w-52 md:items-center">
+            <PipitMascot
+              mood={vibe.mood}
+              size="md"
+              caption={vibe.moodCaption}
+              showCoin={vibe.mood === 'celebrating'}
+              className="[&_figcaption]:hidden [&_figcaption]:max-w-[13rem] md:[&_figcaption]:block [&_svg]:h-[56px] [&_svg]:w-[66px] md:[&_svg]:h-[76px] md:[&_svg]:w-[88px]"
+            />
+          </div>
+
+          <div className="col-span-2 min-w-0 space-y-3 md:col-span-1">
+            <p className="text-sm text-[var(--text-secondary)] md:hidden">
+              {vibe.moodCaption}
             </p>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--text-secondary)]">
@@ -256,11 +272,11 @@ export function TodayView({
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-0.5">
               <button
                 type="button"
                 onClick={onOpenShareCard}
-                className="barya-btn-secondary inline-flex items-center gap-2 px-4 text-sm"
+                className="barya-btn-secondary inline-flex items-center gap-2 whitespace-nowrap px-4 text-sm"
               >
                 <Share2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 <span>Share Vibe Card</span>
@@ -268,28 +284,23 @@ export function TodayView({
               <button
                 type="button"
                 onClick={() => onNavigateTab('settings')}
-                className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] px-3 text-sm font-medium text-[var(--accent-clay-text)] transition-colors hover:bg-[var(--bg-subtle)]"
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-[var(--radius-md)] px-3 text-sm font-medium text-[var(--accent-clay-text)] transition-colors hover:bg-[var(--bg-subtle)]"
               >
                 Adjust monthly budget
               </button>
             </div>
           </div>
-
-          <div className="flex shrink-0 flex-col items-start sm:items-end">
-            <PipitMascot
-              mood={vibe.mood}
-              size="md"
-              caption={vibe.moodCaption}
-              showCoin={vibe.mood === 'celebrating'}
-            />
-          </div>
         </div>
 
         {/* Native expandable math breakdown */}
-        <details className="mt-5 border-t border-[var(--border-subtle)] pt-4">
+        <details className="group mt-4 border-t border-[var(--border-subtle)] pt-3 sm:mt-5 sm:pt-4">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium text-[var(--text-primary)]">
             <span>Show math breakdown</span>
-            <ChevronDown className="h-4 w-4 text-[var(--text-muted)]" strokeWidth={1.75} aria-hidden="true" />
+            <ChevronDown
+              className="h-4 w-4 text-[var(--text-muted)] transition-transform group-open:rotate-180"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
           </summary>
 
           <div className="mt-3 rounded-[var(--radius-md)] bg-[var(--bg-subtle)] p-4">
@@ -358,13 +369,13 @@ export function TodayView({
           </button>
         </form>
 
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {SUGGESTED_QUESTIONS.map((question) => (
             <button
               key={question}
               type="button"
               onClick={() => handleRunSuggestedQuestion(question)}
-              className="inline-flex min-h-11 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 text-left text-sm text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+              className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 text-left text-sm text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
             >
               {question}
             </button>
@@ -609,9 +620,14 @@ export function TodayView({
                   ) : (
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-[var(--text-primary)]">
+                        <p className="break-words text-sm font-medium text-[var(--text-primary)]">
                           {tx.description}
-                          {tx.counterparty ? ` (${tx.counterparty})` : ''}
+                          {tx.counterparty &&
+                          !tx.description
+                            .toLowerCase()
+                            .includes(tx.counterparty.toLowerCase())
+                            ? ` (${tx.counterparty})`
+                            : ''}
                         </p>
                         <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[var(--text-muted)]">
                           <span>{categoryLabel}</span>

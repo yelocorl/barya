@@ -91,6 +91,20 @@
   transform: scale(0.98);
 }
 
+.barya-btn-primary:disabled,
+.barya-btn-secondary:disabled {
+  background-color: var(--btn-disabled-bg);
+  color: var(--btn-disabled-text);
+  border: 1px solid var(--btn-disabled-border);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.barya-scroll-strip {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
 .barya-btn-secondary {
   background-color: var(--bg-surface);
   color: var(--text-primary);

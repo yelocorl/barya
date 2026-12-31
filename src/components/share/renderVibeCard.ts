@@ -209,6 +209,26 @@ function wrapTextLines(
   return lines;
 }
 
+function drawFittedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  baseSize: number,
+  fontFamily: string,
+  weight: number,
+  minSize: number,
+): void {
+  let size = baseSize;
+  ctx.font = `${weight} ${size}px ${fontFamily}`;
+  while (size > minSize && ctx.measureText(text).width > maxWidth) {
+    size -= 2;
+    ctx.font = `${weight} ${size}px ${fontFamily}`;
+  }
+  ctx.fillText(text, x, y, maxWidth);
+}
+
 function drawPipitIllustration(
   ctx: CanvasRenderingContext2D,
   originX: number,
@@ -675,6 +695,7 @@ export function renderVibeCardToCanvas(
 
   // 5. Two-column editorial metrics row (Streak + Top Category)
   const colWidth = 456;
+  const colInnerWidth = colWidth - 80;
   const colY = 1068;
   const colHeight = 310;
 
@@ -682,26 +703,28 @@ export function renderVibeCardToCanvas(
   fillAndStrokeCard(ctx, 64, colY, colWidth, colHeight, 28, palette.surface, palette.border, 2);
   ctx.fillStyle = palette.textMuted;
   ctx.font = `600 26px ${SANS_FONT}`;
-  ctx.fillText('Logging streak', 104, colY + 62);
+  ctx.fillText('Logging streak', 104, colY + 62, colInnerWidth);
 
   ctx.fillStyle = palette.textPrimary;
   ctx.font = `600 78px ${MONO_FONT}`;
   const streakLabel = `${summary.streakDays}`;
-  ctx.fillText(streakLabel, 104, colY + 174);
-  const streakNumWidth = ctx.measureText(streakLabel).width;
+  ctx.fillText(streakLabel, 104, colY + 174, Math.min(220, colInnerWidth));
+  const streakNumWidth = Math.min(ctx.measureText(streakLabel).width, 220);
 
   ctx.fillStyle = palette.textSecondary;
   ctx.font = `600 34px ${SANS_FONT}`;
-  ctx.fillText(summary.streakDays === 1 ? 'day' : 'days', 118 + streakNumWidth, colY + 174);
+  ctx.fillText(
+    summary.streakDays === 1 ? 'day' : 'days',
+    118 + streakNumWidth,
+    colY + 174,
+    Math.max(80, colInnerWidth - streakNumWidth - 14),
+  );
 
   ctx.fillStyle = palette.textMuted;
-  ctx.font = `500 26px ${SANS_FONT}`;
-  ctx.fillText(
-    `${summary.totalTransactionsThisMonth} entries logged this month`,
-    104,
-    colY + 252,
-    colWidth - 80,
-  );
+  const entriesNote = `${summary.totalTransactionsThisMonth} ${
+    summary.totalTransactionsThisMonth === 1 ? 'entry' : 'entries'
+  } logged this month`;
+  drawFittedText(ctx, entriesNote, 104, colY + 252, colInnerWidth, 25, SANS_FONT, 500, 20);
 
   // Right card: Top category & percentage share
   const rightColX = 64 + colWidth + 40;
@@ -718,24 +741,42 @@ export function renderVibeCardToCanvas(
   );
   ctx.fillStyle = palette.textMuted;
   ctx.font = `600 26px ${SANS_FONT}`;
-  ctx.fillText('Top category', rightColX + 40, colY + 62);
+  ctx.fillText('Top category', rightColX + 40, colY + 62, colInnerWidth);
 
   const topCategoryLabel = summary.topCategory
     ? CATEGORY_META[summary.topCategory].shortLabel
     : 'Balanced';
   ctx.fillStyle = palette.textPrimary;
-  ctx.font = `700 56px ${DISPLAY_FONT}`;
-  ctx.fillText(topCategoryLabel, rightColX + 40, colY + 152, colWidth - 80);
+  drawFittedText(
+    ctx,
+    topCategoryLabel,
+    rightColX + 40,
+    colY + 150,
+    colInnerWidth,
+    54,
+    DISPLAY_FONT,
+    700,
+    34,
+  );
 
   const sharePct = Math.max(0, Math.min(100, Math.round(summary.topCategorySharePct)));
   ctx.fillStyle = palette.accentText;
-  ctx.font = `600 32px ${MONO_FONT}`;
-  ctx.fillText(`${sharePct}% of monthly spend`, rightColX + 40, colY + 214);
+  drawFittedText(
+    ctx,
+    `${sharePct}% of monthly spend`,
+    rightColX + 40,
+    colY + 212,
+    colInnerWidth,
+    26,
+    MONO_FONT,
+    600,
+    20,
+  );
 
   // Crisp flat progress bar
   const barX = rightColX + 40;
   const barY = colY + 244;
-  const barW = colWidth - 80;
+  const barW = colInnerWidth;
   fillAndStrokeCard(ctx, barX, barY, barW, 18, 9, palette.subtle);
   if (sharePct > 0) {
     fillAndStrokeCard(
@@ -783,15 +824,29 @@ export function renderVibeCardToCanvas(
     ctx.restore();
 
     ctx.fillStyle = palette.textPrimary;
-    ctx.font = `700 40px ${DISPLAY_FONT}`;
-    ctx.fillText('Protected by Privacy Shield', 184, moneyY + 104);
+    drawFittedText(
+      ctx,
+      'Protected by Privacy Shield',
+      184,
+      moneyY + 104,
+      width - 292,
+      40,
+      DISPLAY_FONT,
+      700,
+      30,
+    );
 
     ctx.fillStyle = palette.textSecondary;
-    ctx.font = `500 28px ${SANS_FONT}`;
-    ctx.fillText(
+    drawFittedText(
+      ctx,
       'Exact balances and peso totals stay hidden on shared cards.',
       108,
       moneyY + 178,
+      width - 216,
+      27,
+      SANS_FONT,
+      500,
+      22,
     );
 
     const secondaryNote =
@@ -799,30 +854,37 @@ export function renderVibeCardToCanvas(
         ? `${summary.settledUtangCount} utang settled cleanly`
         : 'Amounts masked locally on device';
     ctx.fillStyle = palette.secondaryAccent;
-    ctx.font = `600 26px ${SANS_FONT}`;
-    ctx.fillText(secondaryNote, 108, moneyY + 236);
+    drawFittedText(ctx, secondaryNote, 108, moneyY + 236, width - 216, 26, SANS_FONT, 600, 22);
   } else {
     ctx.fillStyle = palette.textMuted;
     ctx.font = `600 26px ${SANS_FONT}`;
-    ctx.fillText('Safe to spend today', 108, moneyY + 72);
-    ctx.fillText('Spent this month', 572, moneyY + 72);
+    ctx.fillText('Safe to spend today', 108, moneyY + 72, 390);
+    ctx.fillText('Spent this month', 572, moneyY + 72, 390);
 
     ctx.fillStyle = palette.secondaryAccent;
-    ctx.font = `600 58px ${MONO_FONT}`;
-    ctx.fillText(
+    drawFittedText(
+      ctx,
       formatCurrency(summary.safeToSpendToday, currency),
       108,
       moneyY + 162,
       390,
+      56,
+      MONO_FONT,
+      600,
+      34,
     );
 
     ctx.fillStyle = palette.textPrimary;
-    ctx.font = `600 58px ${MONO_FONT}`;
-    ctx.fillText(
+    drawFittedText(
+      ctx,
       formatCurrency(summary.monthlySpent, currency),
       572,
       moneyY + 162,
       390,
+      56,
+      MONO_FONT,
+      600,
+      34,
     );
 
     ctx.strokeStyle = palette.border;
@@ -834,12 +896,13 @@ export function renderVibeCardToCanvas(
 
     ctx.fillStyle = palette.textMuted;
     ctx.font = `500 24px ${SANS_FONT}`;
-    ctx.fillText('Exact figures shown by choice', 108, moneyY + 238);
+    ctx.fillText('Exact figures shown by choice', 108, moneyY + 238, 390);
     if (summary.settledUtangCount > 0) {
       ctx.fillText(
         `${summary.settledUtangCount} utang settled`,
         572,
         moneyY + 238,
+        390,
       );
     }
   }
@@ -850,13 +913,13 @@ export function renderVibeCardToCanvas(
 
   ctx.fillStyle = palette.textPrimary;
   ctx.font = `700 38px ${DISPLAY_FONT}`;
-  ctx.fillText('barya', 68, 1834);
+  ctx.fillText('barya', 68, 1834, 240);
 
   ctx.fillStyle = palette.textMuted;
   ctx.font = `500 28px ${SANS_FONT}`;
   const footerNote = 'Tracked offline on Barya';
-  const footerNoteWidth = ctx.measureText(footerNote).width;
-  ctx.fillText(footerNote, width - 68 - footerNoteWidth, 1834);
+  const footerNoteWidth = Math.min(ctx.measureText(footerNote).width, 620);
+  ctx.fillText(footerNote, width - 68 - footerNoteWidth, 1834, 620);
 
   ctx.fillStyle = palette.accent;
   ctx.fillRect(64, 1862, width - 128, 6);

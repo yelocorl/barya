@@ -231,7 +231,7 @@ export function LandingPage({
                           }
                         : {
                             backgroundColor: 'transparent',
-                            color: 'var(--text-muted)',
+                            color: 'var(--text-secondary)',
                           }
                     }
                   >
@@ -268,7 +268,7 @@ export function LandingPage({
       <main id="landing-main">
         {/* Hero section — designed to fit cleanly above the fold at 1280x800 */}
         <section className="mx-auto w-full max-w-5xl px-4 pb-12 pt-8 sm:px-6 lg:pb-14 lg:pt-10">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)] lg:items-start lg:gap-10">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.28fr)_minmax(0,0.82fr)] lg:items-start lg:gap-10">
             {/* Left column: headline, plain value prop, live interactive Try-It workspace */}
             <div className="flex min-w-0 flex-col gap-5">
               <div className="flex flex-col gap-3">
@@ -342,39 +342,41 @@ export function LandingPage({
                   ) : null}
 
                   {/* Sample quick-fill chips */}
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-col gap-1.5">
                     <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-                      Examples:
+                      Examples
                     </span>
-                    {SAMPLE_LINES.map((example) => {
-                      const active = draftInput.trim() === example;
-                      return (
-                        <button
-                          key={example}
-                          type="button"
-                          onClick={() => {
-                            setDraftInput(example);
-                            setSubmitError('');
-                          }}
-                          className="min-h-11 rounded-full border px-3 text-xs font-medium transition-colors"
-                          style={
-                            active
-                              ? {
-                                  backgroundColor: 'var(--accent-clay-soft)',
-                                  borderColor: 'var(--accent-clay)',
-                                  color: 'var(--accent-clay-text)',
-                                }
-                              : {
-                                  backgroundColor: 'var(--bg-subtle)',
-                                  borderColor: 'var(--border-subtle)',
-                                  color: 'var(--text-secondary)',
-                                }
-                          }
-                        >
-                          {example}
-                        </button>
-                      );
-                    })}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {SAMPLE_LINES.map((example) => {
+                        const active = draftInput.trim() === example;
+                        return (
+                          <button
+                            key={example}
+                            type="button"
+                            onClick={() => {
+                              setDraftInput(example);
+                              setSubmitError('');
+                            }}
+                            className="min-h-11 whitespace-nowrap rounded-full border px-3 text-xs font-medium transition-colors"
+                            style={
+                              active
+                                ? {
+                                    backgroundColor: 'var(--accent-clay-soft)',
+                                    borderColor: 'var(--accent-clay)',
+                                    color: 'var(--accent-clay-text)',
+                                  }
+                                : {
+                                    backgroundColor: 'var(--bg-subtle)',
+                                    borderColor: 'var(--border-subtle)',
+                                    color: 'var(--text-secondary)',
+                                  }
+                            }
+                          >
+                            {example}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 
@@ -797,7 +799,12 @@ export function LandingPage({
                       <Lock size={16} strokeWidth={1.75} aria-hidden="true" />
                       <span>Unlock Barya Pro ({proPriceLabel})</span>
                     </a>
-                  ) : null}
+                  ) : (
+                    <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                      Online checkout will open once payment is connected by the app owner. Try
+                      every Pro feature locally below.
+                    </p>
+                  )}
 
                   <button
                     type="button"
