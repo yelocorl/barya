@@ -1,0 +1,105 @@
+:root {
+  color-scheme: light;
+
+  /* Surfaces: warm tactile paper */
+  --bg-canvas: #faf7f2;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f2ece1;
+  --bg-elevated: #fffdf9;
+  --bg-overlay: rgba(28, 25, 23, 0.56);
+
+  /* Borders */
+  --border-subtle: #e5ddd0;
+  --border-strong: #cfc3b1;
+
+  /* Ink & copy (all WCAG AA >= 4.5:1 against canvas and surface) */
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --text-muted: #6e675f;
+
+  /* Brand & semantic accents: Philippine clay, jade, warm brass */
+  --accent-clay: #c2410c;
+  --accent-clay-hover: #9a3412;
+  --accent-clay-soft: #fdeee7;
+  --accent-clay-text: #9a3412;
+
+  --btn-primary-bg: #c2410c;
+  --btn-primary-hover: #9a3412;
+  --btn-primary-text: #faf7f2;
+
+  --accent-jade: #0f766e;
+  --accent-jade-soft: #e6f4f1;
+  --accent-jade-text: #115e59;
+
+  --accent-brass: #b45309;
+  --accent-brass-soft: #fef3c7;
+  --accent-brass-text: #92400e;
+
+  --accent-danger: #b91c1c;
+  --accent-danger-soft: #fee2e2;
+  --accent-danger-text: #991b1b;
+
+  /* Focus ring */
+  --focus-ring: #c2410c;
+
+  /* Neutral paper shadow (depth only, never colored glow) */
+  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.05), 0 4px 12px rgba(28, 25, 23, 0.04);
+  --shadow-sheet: 0 12px 32px rgba(28, 25, 23, 0.14);
+
+  /* Typography */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Strict 3-step radius scale */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces: deep warm ink */
+  --bg-canvas: #161412;
+  --bg-surface: #1f1c19;
+  --bg-subtle: #2a2520;
+  --bg-elevated: #26221e;
+  --bg-overlay: rgba(10, 9, 8, 0.72);
+
+  /* Borders */
+  --border-subtle: #36302a;
+  --border-strong: #4d443c;
+
+  /* Ink & copy (all WCAG AA >= 4.5:1 against dark surfaces) */
+  --text-primary: #f5f0e8;
+  --text-secondary: #c4bab0;
+  --text-muted: #a3988c;
+
+  /* Brand & semantic accents adapted for dark ink surfaces */
+  --accent-clay: #ea580c;
+  --accent-clay-hover: #fb923c;
+  --accent-clay-soft: #3b2014;
+  --accent-clay-text: #fdba74;
+
+  --btn-primary-bg: #f97316;
+  --btn-primary-hover: #fb923c;
+  --btn-primary-text: #161412;
+
+  --accent-jade: #14b8a6;
+  --accent-jade-soft: #133531;
+  --accent-jade-text: #5eead4;
+
+  --accent-brass: #d97706;
+  --accent-brass-soft: #3a2a12;
+  --accent-brass-text: #fcd34d;
+
+  --accent-danger: #ef4444;
+  --accent-danger-soft: #3f1818;
+  --accent-danger-text: #fca5a5;
+
+  --focus-ring: #fb923c;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 6px 16px rgba(0, 0, 0, 0.22);
+  --shadow-sheet: 0 16px 40px rgba(0, 0, 0, 0.45);
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#C2410C" />
+  <!-- Bamboo alkansya base -->
+  <rect x="14" y="34" width="36" height="20" rx="8" fill="#FAF7F2" />
+  <rect x="24" y="39" width="16" height="3.5" rx="1.75" fill="#78350F" />
+  <!-- Pipit Maya bird perched on alkansya -->
+  <path d="M24 34c0-9 6.5-15 14-15 5.5 0 9.5 3.6 9.5 8.5 0 3.8-2.2 6.5-5.5 6.5H24Z" fill="#9A3412" />
+  <!-- Pipit dark hood -->
+  <circle cx="38" cy="24" r="6" fill="#292524" />
+  <!-- Pipit eye -->
+  <circle cx="39.8" cy="23.2" r="1.5" fill="#FAF7F2" />
+  <!-- Pipit beak -->
+  <path d="M43.5 23.2 49 25l-5.5 1.8Z" fill="#F59E0B" />
+  <!-- Brass barya coin above slot -->
+  <circle cx="21" cy="22" r="5" fill="#F59E0B" />
+  <circle cx="21" cy="22" r="2.6" fill="#B45309" />
+</svg>

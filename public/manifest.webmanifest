@@ -1,0 +1,20 @@
+{
+  "name": "Barya",
+  "short_name": "Barya",
+  "description": "Offline-first natural-language money, budget, and utang companion.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF7F2",
+  "theme_color": "#C2410C",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
