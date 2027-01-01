@@ -2,7 +2,20 @@
 node_modules/
 dist/
 dist-ssr/
+
+# Secrets & environment files (never commit private keys or local env files)
+.env
+.env.*
+!.env.example
 *.local
+*.pem
+*.key
+*.p12
+*.sql
+*.bak
+
+# Local promo video renders (stored in Google Drive, not source control)
+promo/
 
 # Logs & caches
 npm-debug.log*

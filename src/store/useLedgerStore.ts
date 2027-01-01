@@ -18,6 +18,15 @@ import {
 } from '@/types/ledger';
 import { parseImportedLedgerJson } from '@/engine/backup';
 import { getMonthKey, roundMoney, toLocalDateString } from '@/engine/money';
+import {
+  isValidMoneyAmount,
+  isValidOpeningBalance,
+  MAX_ALIASES_PER_WALLET,
+  MAX_MONEY_AMOUNT,
+  MAX_RAW_INPUT_LENGTH,
+  MAX_SHORT_TEXT_LENGTH,
+  sanitizeBoundedText,
+} from '@/engine/security';
 import { createFreshLedger, createSampleLedger } from '@/data/sampleLedger';
 
 export const STORAGE_KEY = 'barya.ledger.v1';
@@ -76,10 +85,13 @@ export function applyAddTransaction(
   state: LedgerState,
   input: NewTransactionInput,
 ): { nextState: LedgerState; result: ActionResult<Transaction> } {
-  if (!Number.isFinite(input.amount) || roundMoney(input.amount) <= 0) {
+  if (!isValidMoneyAmount(roundMoney(input.amount))) {
     return {
       nextState: state,
-      result: { ok: false, error: 'Amount must be greater than zero.' },
+      result: {
+        ok: false,
+        error: 'Amount must be greater than zero and within supported limits.',
+      },
     };
   }
 
@@ -113,14 +125,18 @@ export function applyAddTransaction(
     id: createId('tx'),
     kind: input.kind,
     amount: roundMoney(input.amount),
-    description: input.description.trim() || 'Entry',
+    description: sanitizeBoundedText(input.description, MAX_SHORT_TEXT_LENGTH) || 'Entry',
     category: input.category,
     walletId: input.walletId,
     toWalletId: input.kind === 'transfer' ? input.toWalletId : undefined,
-    counterparty: input.counterparty?.trim() || undefined,
+    counterparty: input.counterparty
+      ? sanitizeBoundedText(input.counterparty, MAX_SHORT_TEXT_LENGTH) || undefined
+      : undefined,
     date: input.date || toLocalDateString(new Date()),
     createdAt: new Date().toISOString(),
-    rawInput: input.rawInput,
+    rawInput: input.rawInput
+      ? sanitizeBoundedText(input.rawInput, MAX_RAW_INPUT_LENGTH) || undefined
+      : undefined,
   };
 
   return {
@@ -136,17 +152,20 @@ export function applyAddUtang(
   state: LedgerState,
   input: NewUtangInput,
 ): { nextState: LedgerState; result: ActionResult<UtangRecord> } {
-  const person = input.person.trim();
+  const person = sanitizeBoundedText(input.person, MAX_SHORT_TEXT_LENGTH);
   if (!person) {
     return {
       nextState: state,
       result: { ok: false, error: 'Enter the person name for this utang record.' },
     };
   }
-  if (!Number.isFinite(input.amount) || roundMoney(input.amount) <= 0) {
+  if (!isValidMoneyAmount(roundMoney(input.amount))) {
     return {
       nextState: state,
-      result: { ok: false, error: 'Amount must be greater than zero.' },
+      result: {
+        ok: false,
+        error: 'Amount must be greater than zero and within supported limits.',
+      },
     };
   }
 
@@ -159,7 +178,7 @@ export function applyAddUtang(
     person,
     direction: input.direction,
     amount,
-    reason: input.reason.trim() || 'Shared split',
+    reason: sanitizeBoundedText(input.reason, MAX_SHORT_TEXT_LENGTH) || 'Shared split',
     date,
     dueDate: input.dueDate?.trim() || undefined,
     status: 'open',
@@ -257,10 +276,13 @@ export function applyUpdateTransaction(
   }
 
   if (patch.amount !== undefined) {
-    if (!Number.isFinite(patch.amount) || roundMoney(patch.amount) <= 0) {
+    if (!isValidMoneyAmount(roundMoney(patch.amount))) {
       return {
         nextState: state,
-        result: { ok: false, error: 'Amount must be greater than zero.' },
+        result: {
+          ok: false,
+          error: 'Amount must be greater than zero and within supported limits.',
+        },
       };
     }
   }
@@ -301,14 +323,14 @@ export function applyUpdateTransaction(
     amount: patch.amount !== undefined ? roundMoney(patch.amount) : existing.amount,
     description:
       patch.description !== undefined
-        ? patch.description.trim() || existing.description
+        ? sanitizeBoundedText(patch.description, MAX_SHORT_TEXT_LENGTH) || existing.description
         : existing.description,
     category: patch.category ?? existing.category,
     walletId: nextWalletId,
     toWalletId: nextKind === 'transfer' ? nextToWalletId : undefined,
     counterparty:
       patch.counterparty !== undefined
-        ? patch.counterparty.trim() || undefined
+        ? sanitizeBoundedText(patch.counterparty, MAX_SHORT_TEXT_LENGTH) || undefined
         : existing.counterparty,
     date: patch.date ?? existing.date,
   };
@@ -358,7 +380,7 @@ export function applyAddWallet(
     };
   }
 
-  const trimmedName = input.name.trim();
+  const trimmedName = sanitizeBoundedText(input.name, MAX_SHORT_TEXT_LENGTH);
   if (!trimmedName) {
     return {
       nextState: state,
@@ -366,16 +388,16 @@ export function applyAddWallet(
     };
   }
 
-  if (!Number.isFinite(input.openingBalance)) {
+  if (!isValidOpeningBalance(input.openingBalance)) {
     return {
       nextState: state,
-      result: { ok: false, error: 'Enter a valid opening balance.' },
+      result: { ok: false, error: 'Enter a valid opening balance within supported limits.' },
     };
   }
 
   const aliasSet = new Set<string>([trimmedName.toLowerCase()]);
-  for (const alias of input.aliases ?? []) {
-    const clean = alias.trim().toLowerCase();
+  for (const alias of (input.aliases ?? []).slice(0, MAX_ALIASES_PER_WALLET)) {
+    const clean = sanitizeBoundedText(alias, 60).toLowerCase();
     if (clean) aliasSet.add(clean);
   }
 
@@ -550,17 +572,20 @@ export function applyAddBill(
   state: LedgerState,
   input: NewBillInput,
 ): { nextState: LedgerState; result: ActionResult<RecurringBill> } {
-  const name = input.name.trim();
+  const name = sanitizeBoundedText(input.name, MAX_SHORT_TEXT_LENGTH);
   if (!name) {
     return {
       nextState: state,
       result: { ok: false, error: 'Enter a bill name.' },
     };
   }
-  if (!Number.isFinite(input.amount) || roundMoney(input.amount) <= 0) {
+  if (!isValidMoneyAmount(roundMoney(input.amount))) {
     return {
       nextState: state,
-      result: { ok: false, error: 'Bill amount must be greater than zero.' },
+      result: {
+        ok: false,
+        error: 'Bill amount must be greater than zero and within supported limits.',
+      },
     };
   }
   if (!state.wallets.some((w) => w.id === input.walletId)) {
@@ -926,17 +951,27 @@ export function useLedgerStore(): LedgerStoreValue {
         ...patch,
       };
       if (patch.monthlyBudget !== undefined) {
-        nextSettings.monthlyBudget = roundMoney(Math.max(0, patch.monthlyBudget));
+        nextSettings.monthlyBudget = Number.isFinite(patch.monthlyBudget)
+          ? roundMoney(Math.min(MAX_MONEY_AMOUNT, Math.max(0, patch.monthlyBudget)))
+          : current.settings.monthlyBudget;
       }
       if (patch.expectedPaydayIncome !== undefined) {
-        nextSettings.expectedPaydayIncome = roundMoney(
-          Math.max(0, patch.expectedPaydayIncome),
-        );
+        nextSettings.expectedPaydayIncome = Number.isFinite(patch.expectedPaydayIncome)
+          ? roundMoney(Math.min(MAX_MONEY_AMOUNT, Math.max(0, patch.expectedPaydayIncome)))
+          : current.settings.expectedPaydayIncome;
       }
       if (patch.paydayDays !== undefined) {
-        nextSettings.paydayDays = patch.paydayDays
-          .map((d) => Math.round(d))
-          .filter((d) => Number.isFinite(d) && d >= 1 && d <= 31);
+        nextSettings.paydayDays = Array.from(
+          new Set(
+            patch.paydayDays
+              .map((d) => Math.round(d))
+              .filter((d) => Number.isFinite(d) && d >= 1 && d <= 31),
+          ),
+        ).sort((a, b) => a - b);
+      }
+      if (patch.userName !== undefined) {
+        nextSettings.userName =
+          sanitizeBoundedText(patch.userName, 60) || undefined;
       }
       commit({
         ...current,

@@ -25,9 +25,11 @@ import {
   parseImportedLedgerJson,
 } from '@/engine/backup';
 import { toLocalDateString } from '@/engine/money';
+import { MAX_MONEY_AMOUNT, validateBackupFile } from '@/engine/security';
 
 export interface SettingsViewProps {
   state: LedgerState;
+  allowLocalProPreview?: boolean;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onSetProUnlocked: (unlocked: boolean) => void;
   onLoadSampleMonth: () => void;
@@ -58,6 +60,7 @@ function parsePaydayDaysInput(raw: string): number[] {
 
 export function SettingsView({
   state,
+  allowLocalProPreview = true,
   onUpdateSettings,
   onSetProUnlocked,
   onLoadSampleMonth,
@@ -94,14 +97,14 @@ export function SettingsView({
     setBudgetSavedMsg(null);
 
     const parsedBudget = Number.parseFloat(monthlyBudget);
-    if (!Number.isFinite(parsedBudget) || parsedBudget < 0) {
-      setBudgetError('Enter a monthly budget of 0 or higher.');
+    if (!Number.isFinite(parsedBudget) || parsedBudget < 0 || parsedBudget > MAX_MONEY_AMOUNT) {
+      setBudgetError('Enter a monthly budget between 0 and 1,000,000,000.');
       return;
     }
 
     const parsedIncome = Number.parseFloat(expectedPaydayIncome || '0');
-    if (!Number.isFinite(parsedIncome) || parsedIncome < 0) {
-      setBudgetError('Enter an expected payday income of 0 or higher.');
+    if (!Number.isFinite(parsedIncome) || parsedIncome < 0 || parsedIncome > MAX_MONEY_AMOUNT) {
+      setBudgetError('Enter an expected payday income between 0 and 1,000,000,000.');
       return;
     }
 
@@ -161,6 +164,13 @@ export function SettingsView({
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) {
+      return;
+    }
+
+    const fileCheck = validateBackupFile(file);
+    if (!fileCheck.ok) {
+      setBackupError(fileCheck.error);
+      setBackupMessage(null);
       return;
     }
 
@@ -310,6 +320,7 @@ export function SettingsView({
               <input
                 id={`${formId}-nickname`}
                 type="text"
+                maxLength={60}
                 value={userName}
                 onChange={(e) => setUserName(e.target.value)}
                 placeholder="e.g. Carlo"
@@ -471,23 +482,25 @@ export function SettingsView({
             >
               View Pro details
             </button>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={settings.isPro}
-              onClick={() => onSetProUnlocked(!settings.isPro)}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border px-3.5 text-sm font-medium transition-colors ${
-                settings.isPro
-                  ? 'border-[var(--accent-jade)] bg-[var(--accent-jade-soft)] text-[var(--accent-jade-text)]'
-                  : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
-              }`}
-            >
-              <span>
-                {settings.isPro
-                  ? 'Preview Pro Unlock (Local): On'
-                  : 'Preview Pro Unlock (Local): Off'}
-              </span>
-            </button>
+            {allowLocalProPreview && (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={settings.isPro}
+                onClick={() => onSetProUnlocked(!settings.isPro)}
+                className={`inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border px-3.5 text-sm font-medium transition-colors ${
+                  settings.isPro
+                    ? 'border-[var(--accent-jade)] bg-[var(--accent-jade-soft)] text-[var(--accent-jade-text)]'
+                    : 'border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+                }`}
+              >
+                <span>
+                  {settings.isPro
+                    ? 'Preview Pro Unlock (Local): On'
+                    : 'Preview Pro Unlock (Local): Off'}
+                </span>
+              </button>
+            )}
           </div>
         </div>
 

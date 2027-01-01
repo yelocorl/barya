@@ -331,6 +331,7 @@ export function QuickLogBar({
                 ref={inputRef}
                 id={inputId}
                 type="text"
+                maxLength={300}
                 value={rawInput}
                 onChange={(e) => handleInputChange(e.target.value)}
                 placeholder="Try: Jollibee lunch 245 gcash or sweldo 28k bpi"

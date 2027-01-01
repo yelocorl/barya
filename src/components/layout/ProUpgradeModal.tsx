@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { Check, Lock, X } from 'lucide-react';
 import { FREE_WALLET_LIMIT, type ProUpgradeModalProps } from '@/types/ledger';
+import { sanitizeCheckoutUrl } from '@/engine/security';
 import { formatProPrice } from './formatCurrency';
 
 const PRO_UNLOCKS = [
@@ -16,6 +17,7 @@ export function ProUpgradeModal({
   currency,
   isPro,
   onToggleProPreview,
+  allowLocalProPreview = true,
   checkoutUrl,
   triggerReason,
 }: ProUpgradeModalProps) {
@@ -51,7 +53,7 @@ export function ProUpgradeModal({
   }
 
   const priceLabel = formatProPrice(currency);
-  const trimmedCheckoutUrl = checkoutUrl?.trim();
+  const safeCheckoutUrl = sanitizeCheckoutUrl(checkoutUrl);
 
   return (
     <div
@@ -173,9 +175,9 @@ export function ProUpgradeModal({
           </div>
 
           {/* Checkout CTA or transparent configuration note */}
-          {trimmedCheckoutUrl ? (
+          {safeCheckoutUrl ? (
             <a
-              href={trimmedCheckoutUrl}
+              href={safeCheckoutUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="barya-btn-primary inline-flex w-full items-center justify-center gap-2 px-5 text-base no-underline"
@@ -194,41 +196,43 @@ export function ProUpgradeModal({
           )}
 
           {/* Local Pro preview toggle for transparent testing */}
-          <div
-            className="flex flex-wrap items-center justify-between gap-3 border-t pt-4"
-            style={{ borderColor: 'var(--border-subtle)' }}
-          >
-            <div className="min-w-0">
-              <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-                Preview Pro Unlock (Local)
-              </p>
-              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                Test Free and Pro tiers directly on this device.
-              </p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={isPro}
-              onClick={() => onToggleProPreview(!isPro)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border px-4 text-sm font-semibold transition-colors"
-              style={
-                isPro
-                  ? {
-                      backgroundColor: 'var(--accent-jade-soft)',
-                      borderColor: 'var(--accent-jade)',
-                      color: 'var(--accent-jade-text)',
-                    }
-                  : {
-                      backgroundColor: 'var(--bg-subtle)',
-                      borderColor: 'var(--border-strong)',
-                      color: 'var(--text-primary)',
-                    }
-              }
+          {allowLocalProPreview ? (
+            <div
+              className="flex flex-wrap items-center justify-between gap-3 border-t pt-4"
+              style={{ borderColor: 'var(--border-subtle)' }}
             >
-              <span>{isPro ? 'Pro preview: On' : 'Pro preview: Off'}</span>
-            </button>
-          </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                  Preview Pro Unlock (Local)
+                </p>
+                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  Test Free and Pro tiers directly on this device.
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isPro}
+                onClick={() => onToggleProPreview(!isPro)}
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border px-4 text-sm font-semibold transition-colors"
+                style={
+                  isPro
+                    ? {
+                        backgroundColor: 'var(--accent-jade-soft)',
+                        borderColor: 'var(--accent-jade)',
+                        color: 'var(--accent-jade-text)',
+                      }
+                    : {
+                        backgroundColor: 'var(--bg-subtle)',
+                        borderColor: 'var(--border-strong)',
+                        color: 'var(--text-primary)',
+                      }
+                }
+              >
+                <span>{isPro ? 'Pro preview: On' : 'Pro preview: Off'}</span>
+              </button>
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

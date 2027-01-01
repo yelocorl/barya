@@ -18,6 +18,20 @@ import {
   type WalletKind,
 } from '@/types/ledger';
 import { roundMoney } from '@/engine/money';
+import {
+  isValidMoneyAmount,
+  isValidOpeningBalance,
+  MAX_ALIASES_PER_WALLET,
+  MAX_BILLS,
+  MAX_RAW_INPUT_LENGTH,
+  MAX_SHORT_TEXT_LENGTH,
+  MAX_TRANSACTIONS,
+  MAX_UTANGS,
+  MAX_WALLETS,
+  parseJsonSafely,
+  sanitizeBoundedText,
+  sanitizeCsvFormulaCell,
+} from '@/engine/security';
 
 const VALID_WALLET_KINDS = new Set<WalletKind>(['cash', 'ewallet', 'bank', 'credit']);
 const VALID_TX_KINDS = new Set<TransactionKind>([
@@ -43,11 +57,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function escapeCsvCell(value: string | number | undefined): string {
-  const str = value === undefined ? '' : String(value);
-  if (/[",\r\n]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
+  return sanitizeCsvFormulaCell(value);
 }
 
 export function exportTransactionsToCsv(state: LedgerState): string {
@@ -97,40 +107,51 @@ export function exportLedgerToJson(state: LedgerState): string {
 function validateWallet(raw: unknown): Wallet | null {
   if (!isRecord(raw)) return null;
   if (typeof raw.id !== 'string' || !raw.id.trim()) return null;
-  if (typeof raw.name !== 'string' || !raw.name.trim()) return null;
+  const cleanId = sanitizeBoundedText(raw.id, 80);
+  if (!cleanId) return null;
+  if (typeof raw.name !== 'string') return null;
+  const cleanName = sanitizeBoundedText(raw.name, MAX_SHORT_TEXT_LENGTH);
+  if (!cleanName) return null;
   if (typeof raw.kind !== 'string' || !VALID_WALLET_KINDS.has(raw.kind as WalletKind)) {
     return null;
   }
-  if (typeof raw.openingBalance !== 'number' || !Number.isFinite(raw.openingBalance)) {
+  if (typeof raw.openingBalance !== 'number' || !isValidOpeningBalance(raw.openingBalance)) {
     return null;
   }
-  if (!Array.isArray(raw.aliases) || !raw.aliases.every((a) => typeof a === 'string')) {
+  if (
+    !Array.isArray(raw.aliases) ||
+    raw.aliases.length > MAX_ALIASES_PER_WALLET ||
+    !raw.aliases.every((a) => typeof a === 'string')
+  ) {
     return null;
   }
   if (raw.archived !== undefined && typeof raw.archived !== 'boolean') return null;
   if (typeof raw.createdAt !== 'string' || !raw.createdAt.trim()) return null;
 
   return {
-    id: raw.id,
-    name: raw.name.trim(),
+    id: cleanId,
+    name: cleanName,
     kind: raw.kind as WalletKind,
     openingBalance: roundMoney(raw.openingBalance),
-    aliases: raw.aliases.map((a) => a.trim().toLowerCase()).filter(Boolean),
+    aliases: raw.aliases
+      .map((a) => sanitizeBoundedText(a, 60).toLowerCase())
+      .filter(Boolean),
     archived: raw.archived,
-    createdAt: raw.createdAt,
+    createdAt: sanitizeBoundedText(raw.createdAt, 64),
   };
 }
 
 function validateTransaction(raw: unknown): Transaction | null {
   if (!isRecord(raw)) return null;
-  if (typeof raw.id !== 'string' || !raw.id.trim()) return null;
+  if (typeof raw.id !== 'string') return null;
+  const cleanId = sanitizeBoundedText(raw.id, 80);
+  if (!cleanId) return null;
   if (typeof raw.kind !== 'string' || !VALID_TX_KINDS.has(raw.kind as TransactionKind)) {
     return null;
   }
   if (
     typeof raw.amount !== 'number' ||
-    !Number.isFinite(raw.amount) ||
-    roundMoney(raw.amount) <= 0
+    !isValidMoneyAmount(roundMoney(raw.amount))
   ) {
     return null;
   }
@@ -154,27 +175,46 @@ function validateTransaction(raw: unknown): Transaction | null {
   }
 
   return {
-    id: raw.id,
+    id: cleanId,
     kind: raw.kind as TransactionKind,
     amount: roundMoney(raw.amount),
-    description: raw.description,
+    description: sanitizeBoundedText(raw.description, MAX_SHORT_TEXT_LENGTH),
     category: raw.category as CategoryId,
-    walletId: raw.walletId,
-    toWalletId: typeof raw.toWalletId === 'string' ? raw.toWalletId : undefined,
-    counterparty: typeof raw.counterparty === 'string' ? raw.counterparty : undefined,
-    utangId: typeof raw.utangId === 'string' ? raw.utangId : undefined,
+    walletId: sanitizeBoundedText(raw.walletId, 80),
+    toWalletId:
+      typeof raw.toWalletId === 'string'
+        ? sanitizeBoundedText(raw.toWalletId, 80) || undefined
+        : undefined,
+    counterparty:
+      typeof raw.counterparty === 'string'
+        ? sanitizeBoundedText(raw.counterparty, MAX_SHORT_TEXT_LENGTH) || undefined
+        : undefined,
+    utangId:
+      typeof raw.utangId === 'string'
+        ? sanitizeBoundedText(raw.utangId, 80) || undefined
+        : undefined,
     settlementDirection: raw.settlementDirection as UtangDirection | undefined,
-    billId: typeof raw.billId === 'string' ? raw.billId : undefined,
+    billId:
+      typeof raw.billId === 'string'
+        ? sanitizeBoundedText(raw.billId, 80) || undefined
+        : undefined,
     date: raw.date,
-    createdAt: raw.createdAt,
-    rawInput: typeof raw.rawInput === 'string' ? raw.rawInput : undefined,
+    createdAt: sanitizeBoundedText(raw.createdAt, 64),
+    rawInput:
+      typeof raw.rawInput === 'string'
+        ? sanitizeBoundedText(raw.rawInput, MAX_RAW_INPUT_LENGTH) || undefined
+        : undefined,
   };
 }
 
 function validateUtang(raw: unknown): UtangRecord | null {
   if (!isRecord(raw)) return null;
-  if (typeof raw.id !== 'string' || !raw.id.trim()) return null;
-  if (typeof raw.person !== 'string' || !raw.person.trim()) return null;
+  if (typeof raw.id !== 'string') return null;
+  const cleanId = sanitizeBoundedText(raw.id, 80);
+  if (!cleanId) return null;
+  if (typeof raw.person !== 'string') return null;
+  const cleanPerson = sanitizeBoundedText(raw.person, MAX_SHORT_TEXT_LENGTH);
+  if (!cleanPerson) return null;
   if (
     typeof raw.direction !== 'string' ||
     !VALID_UTANG_DIRECTIONS.has(raw.direction as UtangDirection)
@@ -183,8 +223,7 @@ function validateUtang(raw: unknown): UtangRecord | null {
   }
   if (
     typeof raw.amount !== 'number' ||
-    !Number.isFinite(raw.amount) ||
-    roundMoney(raw.amount) <= 0
+    !isValidMoneyAmount(roundMoney(raw.amount))
   ) {
     return null;
   }
@@ -205,35 +244,45 @@ function validateUtang(raw: unknown): UtangRecord | null {
   if (typeof raw.createdAt !== 'string' || !raw.createdAt.trim()) return null;
 
   return {
-    id: raw.id,
-    person: raw.person.trim(),
+    id: cleanId,
+    person: cleanPerson,
     direction: raw.direction as UtangDirection,
     amount: roundMoney(raw.amount),
-    reason: raw.reason,
+    reason: sanitizeBoundedText(raw.reason, MAX_SHORT_TEXT_LENGTH),
     date: raw.date,
     dueDate: typeof raw.dueDate === 'string' ? raw.dueDate : undefined,
     status: raw.status as UtangStatus,
     originWalletId:
-      typeof raw.originWalletId === 'string' ? raw.originWalletId : undefined,
-    settledAt: typeof raw.settledAt === 'string' ? raw.settledAt : undefined,
+      typeof raw.originWalletId === 'string'
+        ? sanitizeBoundedText(raw.originWalletId, 80) || undefined
+        : undefined,
+    settledAt:
+      typeof raw.settledAt === 'string'
+        ? sanitizeBoundedText(raw.settledAt, 64) || undefined
+        : undefined,
     settledWalletId:
-      typeof raw.settledWalletId === 'string' ? raw.settledWalletId : undefined,
+      typeof raw.settledWalletId === 'string'
+        ? sanitizeBoundedText(raw.settledWalletId, 80) || undefined
+        : undefined,
     settlementTransactionId:
       typeof raw.settlementTransactionId === 'string'
-        ? raw.settlementTransactionId
+        ? sanitizeBoundedText(raw.settlementTransactionId, 80) || undefined
         : undefined,
-    createdAt: raw.createdAt,
+    createdAt: sanitizeBoundedText(raw.createdAt, 64),
   };
 }
 
 function validateBill(raw: unknown): RecurringBill | null {
   if (!isRecord(raw)) return null;
-  if (typeof raw.id !== 'string' || !raw.id.trim()) return null;
-  if (typeof raw.name !== 'string' || !raw.name.trim()) return null;
+  if (typeof raw.id !== 'string') return null;
+  const cleanId = sanitizeBoundedText(raw.id, 80);
+  if (!cleanId) return null;
+  if (typeof raw.name !== 'string') return null;
+  const cleanName = sanitizeBoundedText(raw.name, MAX_SHORT_TEXT_LENGTH);
+  if (!cleanName) return null;
   if (
     typeof raw.amount !== 'number' ||
-    !Number.isFinite(raw.amount) ||
-    roundMoney(raw.amount) <= 0
+    !isValidMoneyAmount(roundMoney(raw.amount))
   ) {
     return null;
   }
@@ -273,11 +322,11 @@ function validateBill(raw: unknown): RecurringBill | null {
   if (typeof raw.active !== 'boolean') return null;
 
   return {
-    id: raw.id,
-    name: raw.name.trim(),
+    id: cleanId,
+    name: cleanName,
     amount: roundMoney(raw.amount),
     category: raw.category as CategoryId,
-    walletId: raw.walletId,
+    walletId: sanitizeBoundedText(raw.walletId, 80),
     dueDay: raw.dueDay,
     frequency: raw.frequency as BillFrequency,
     lastPaidMonth: typeof raw.lastPaidMonth === 'string' ? raw.lastPaidMonth : undefined,
@@ -296,13 +345,13 @@ function validateSettings(raw: unknown): AppSettings | null {
   }
   if (
     typeof raw.monthlyBudget !== 'number' ||
-    !Number.isFinite(raw.monthlyBudget) ||
-    raw.monthlyBudget < 0
+    !isValidMoneyAmount(raw.monthlyBudget, true)
   ) {
     return null;
   }
   if (
     !Array.isArray(raw.paydayDays) ||
+    raw.paydayDays.length > 31 ||
     !raw.paydayDays.every(
       (d) => typeof d === 'number' && Number.isInteger(d) && d >= 1 && d <= 31,
     )
@@ -311,8 +360,7 @@ function validateSettings(raw: unknown): AppSettings | null {
   }
   if (
     typeof raw.expectedPaydayIncome !== 'number' ||
-    !Number.isFinite(raw.expectedPaydayIncome) ||
-    raw.expectedPaydayIncome < 0
+    !isValidMoneyAmount(raw.expectedPaydayIncome, true)
   ) {
     return null;
   }
@@ -331,34 +379,31 @@ function validateSettings(raw: unknown): AppSettings | null {
   return {
     currency: raw.currency as CurrencyCode,
     monthlyBudget: roundMoney(raw.monthlyBudget),
-    paydayDays: raw.paydayDays,
+    paydayDays: Array.from(new Set(raw.paydayDays)).sort((a, b) => a - b),
     expectedPaydayIncome: roundMoney(raw.expectedPaydayIncome),
     theme: raw.theme as ThemeMode,
     isPro: raw.isPro,
-    proUnlockedAt: typeof raw.proUnlockedAt === 'string' ? raw.proUnlockedAt : undefined,
+    proUnlockedAt:
+      typeof raw.proUnlockedAt === 'string'
+        ? sanitizeBoundedText(raw.proUnlockedAt, 64) || undefined
+        : undefined,
     privacyShieldDefault: raw.privacyShieldDefault,
-    userName: typeof raw.userName === 'string' ? raw.userName : undefined,
+    userName:
+      typeof raw.userName === 'string'
+        ? sanitizeBoundedText(raw.userName, 60) || undefined
+        : undefined,
   };
 }
 
 export function parseImportedLedgerJson(raw: string): ImportResult {
-  if (typeof raw !== 'string' || !raw.trim()) {
+  const safeParsed = parseJsonSafely(raw);
+  if (!safeParsed.ok) {
     return {
       ok: false,
-      error: 'The selected backup file is empty. Choose a valid Barya JSON backup.',
+      error: safeParsed.error,
     };
   }
-
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return {
-      ok: false,
-      error:
-        'This file is not valid JSON. Export a fresh Barya JSON backup and try again.',
-    };
-  }
+  const parsed = safeParsed.value;
 
   if (!isRecord(parsed)) {
     return {
@@ -384,6 +429,18 @@ export function parseImportedLedgerJson(raw: string): ImportResult {
       ok: false,
       error:
         'Backup file is missing required ledger sections (wallets, transactions, utangs, or bills).',
+    };
+  }
+
+  if (
+    parsed.wallets.length > MAX_WALLETS ||
+    parsed.transactions.length > MAX_TRANSACTIONS ||
+    parsed.utangs.length > MAX_UTANGS ||
+    parsed.bills.length > MAX_BILLS
+  ) {
+    return {
+      ok: false,
+      error: 'Backup file exceeds supported ledger record limits.',
     };
   }
 

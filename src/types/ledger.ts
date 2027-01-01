@@ -399,6 +399,7 @@ export interface ProUpgradeModalProps {
   currency: CurrencyCode;
   isPro: boolean;
   onToggleProPreview: (next: boolean) => void;
+  allowLocalProPreview?: boolean;
   checkoutUrl?: string;
   triggerReason?: string;
 }
@@ -412,6 +413,7 @@ export interface LandingPageProps {
   onToggleTheme: () => void;
   isPro: boolean;
   onToggleProPreview: (next: boolean) => void;
+  allowLocalProPreview?: boolean;
   checkoutUrl?: string;
   sampleWallets: Wallet[];
   parseEntry: (input: string) => ParsedEntry;

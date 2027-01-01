@@ -16,6 +16,7 @@ import {
   deriveVibeSummary,
 } from '@/engine/calculations';
 import { getMonthKey } from '@/engine/money';
+import { sanitizeCheckoutUrl } from '@/engine/security';
 import { LandingPage } from '@/components/landing/LandingPage';
 import { AppShell } from '@/components/layout/AppShell';
 import { ProUpgradeModal } from '@/components/layout/ProUpgradeModal';
@@ -87,8 +88,13 @@ export default function App() {
     open: false,
   });
 
-  const checkoutUrl =
-    (import.meta.env.VITE_CHECKOUT_URL as string | undefined)?.trim() || undefined;
+  const checkoutUrl = sanitizeCheckoutUrl(
+    import.meta.env.VITE_CHECKOUT_URL as string | undefined,
+  );
+  const allowLocalProPreview =
+    !checkoutUrl ||
+    String(import.meta.env.VITE_ALLOW_LOCAL_PRO_PREVIEW ?? '').trim().toLowerCase() ===
+      'true';
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -204,6 +210,7 @@ export default function App() {
           onToggleTheme={handleToggleTheme}
           isPro={state.settings.isPro}
           onToggleProPreview={store.setProUnlocked}
+          allowLocalProPreview={allowLocalProPreview}
           checkoutUrl={checkoutUrl}
           sampleWallets={activeWallets}
           parseEntry={parseHeroEntry}
@@ -274,6 +281,7 @@ export default function App() {
           {route.tab === 'settings' && (
             <SettingsView
               state={state}
+              allowLocalProPreview={allowLocalProPreview}
               onUpdateSettings={store.updateSettings}
               onSetProUnlocked={store.setProUnlocked}
               onLoadSampleMonth={store.loadSampleMonth}

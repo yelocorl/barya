@@ -11,6 +11,7 @@ import {
 } from '@/types/ledger';
 import { PipitMascot, PipitWordmarkIcon } from '@/components/mascot/PipitMascot';
 import { formatCurrency, formatProPrice } from '@/components/layout/formatCurrency';
+import { sanitizeCheckoutUrl } from '@/engine/security';
 
 const SAMPLE_LINES = [
   'Jollibee lunch 245 gcash',
@@ -123,6 +124,7 @@ export function LandingPage({
   onToggleTheme,
   isPro,
   onToggleProPreview,
+  allowLocalProPreview = true,
   checkoutUrl,
   sampleWallets,
   parseEntry,
@@ -174,7 +176,7 @@ export function LandingPage({
     onCommitHeroEntry(parsed);
   };
 
-  const trimmedCheckoutUrl = checkoutUrl?.trim();
+  const safeCheckoutUrl = sanitizeCheckoutUrl(checkoutUrl);
   const proPriceLabel = formatProPrice(currency);
 
   return (
@@ -304,6 +306,7 @@ export function LandingPage({
                     <input
                       id="hero-try-input"
                       type="text"
+                      maxLength={300}
                       value={draftInput}
                       onChange={(event) => {
                         setDraftInput(event.target.value);
@@ -789,9 +792,9 @@ export function LandingPage({
                 </div>
 
                 <div className="flex flex-col gap-3">
-                  {trimmedCheckoutUrl ? (
+                  {safeCheckoutUrl ? (
                     <a
-                      href={trimmedCheckoutUrl}
+                      href={safeCheckoutUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="barya-btn-primary inline-flex w-full items-center justify-center gap-2 px-5 text-sm no-underline"
@@ -806,19 +809,21 @@ export function LandingPage({
                     </p>
                   )}
 
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={isPro}
-                    onClick={() => onToggleProPreview(!isPro)}
-                    className={`${
-                      trimmedCheckoutUrl ? 'barya-btn-secondary' : 'barya-btn-primary'
-                    } inline-flex w-full items-center justify-center gap-2 px-5 text-sm`}
-                  >
-                    <span>
-                      {isPro ? 'Disable Local Pro Preview' : 'Preview Pro Unlock (Local)'}
-                    </span>
-                  </button>
+                  {allowLocalProPreview ? (
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={isPro}
+                      onClick={() => onToggleProPreview(!isPro)}
+                      className={`${
+                        safeCheckoutUrl ? 'barya-btn-secondary' : 'barya-btn-primary'
+                      } inline-flex w-full items-center justify-center gap-2 px-5 text-sm`}
+                    >
+                      <span>
+                        {isPro ? 'Disable Local Pro Preview' : 'Preview Pro Unlock (Local)'}
+                      </span>
+                    </button>
+                  ) : null}
                 </div>
               </div>
             </div>
