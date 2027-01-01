@@ -996,6 +996,23 @@ export function useLedgerStore(): LedgerStoreValue {
     [commit],
   );
 
+  const setProLicenseKey = useCallback(
+    (licenseKey: string | undefined) => {
+      const current = stateRef.current;
+      const clean = licenseKey ? sanitizeBoundedText(licenseKey, 1024) || undefined : undefined;
+      commit({
+        ...current,
+        settings: {
+          ...current.settings,
+          proLicenseKey: clean,
+          isPro: Boolean(clean),
+          proUnlockedAt: clean ? new Date().toISOString() : undefined,
+        },
+      });
+    },
+    [commit],
+  );
+
   const loadSampleMonth = useCallback(() => {
     const current = stateRef.current;
     const sample = createSampleLedger(new Date());
@@ -1008,6 +1025,7 @@ export function useLedgerStore(): LedgerStoreValue {
           theme: current.settings.theme,
           isPro: current.settings.isPro,
           proUnlockedAt: current.settings.proUnlockedAt,
+          proLicenseKey: current.settings.proLicenseKey,
           privacyShieldDefault: current.settings.privacyShieldDefault,
           userName: current.settings.userName,
         },
@@ -1027,6 +1045,7 @@ export function useLedgerStore(): LedgerStoreValue {
           theme: current.settings.theme,
           isPro: current.settings.isPro,
           proUnlockedAt: current.settings.proUnlockedAt,
+          proLicenseKey: current.settings.proLicenseKey,
           privacyShieldDefault: current.settings.privacyShieldDefault,
           userName: current.settings.userName,
         },
@@ -1081,6 +1100,7 @@ export function useLedgerStore(): LedgerStoreValue {
     deleteBill,
     updateSettings,
     setProUnlocked,
+    setProLicenseKey,
     loadSampleMonth,
     startFresh,
     importLedger,

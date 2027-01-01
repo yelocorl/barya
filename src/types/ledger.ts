@@ -139,6 +139,17 @@ export interface RecurringBill {
   active: boolean;
 }
 
+export interface VerifiedProLicense {
+  lid: string;
+  tier: 'pro';
+  provider: 'paymongo' | 'stripe' | 'lemonsqueezy' | 'gumroad' | 'manual';
+  orderId: string;
+  amountMinor: number;
+  currency: CurrencyCode;
+  emailHash?: string;
+  iat: string;
+}
+
 export interface AppSettings {
   currency: CurrencyCode;
   monthlyBudget: number;
@@ -147,6 +158,7 @@ export interface AppSettings {
   theme: ThemeMode;
   isPro: boolean;
   proUnlockedAt?: string;
+  proLicenseKey?: string;
   privacyShieldDefault: boolean;
   userName?: string;
 }
@@ -365,6 +377,7 @@ export interface LedgerStoreValue {
   deleteBill: (billId: string) => ActionResult;
   updateSettings: (patch: Partial<AppSettings>) => void;
   setProUnlocked: (unlocked: boolean) => void;
+  setProLicenseKey: (licenseKey: string | undefined) => void;
   loadSampleMonth: () => void;
   startFresh: () => void;
   importLedger: (imported: LedgerState) => ActionResult;
@@ -402,6 +415,11 @@ export interface ProUpgradeModalProps {
   allowLocalProPreview?: boolean;
   checkoutUrl?: string;
   triggerReason?: string;
+  proLicenseKey?: string;
+  licenseEnforcementActive?: boolean;
+  verifiedLicense?: VerifiedProLicense | null;
+  onActivateLicenseKey?: (rawKey: string) => Promise<{ ok: boolean; error?: string }>;
+  onRemoveLicenseKey?: () => void;
 }
 
 export interface LandingPageProps {

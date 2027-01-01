@@ -1,0 +1,8 @@
+# Local Worker development secrets (copy to `.dev.vars` — NEVER commit `.dev.vars`!)
+# Generate a real Ed25519 keypair with: npm.cmd run keygen
+LICENSE_SIGNING_PRIVATE_KEY_B64=
+ADMIN_API_TOKEN=
+PAYMONGO_WEBHOOK_SECRET=
+STRIPE_WEBHOOK_SECRET=
+LEMONSQUEEZY_WEBHOOK_SECRET=
+RESEND_API_KEY=

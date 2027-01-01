@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef } from 'react';
-import { Check, Lock, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { Check, KeyRound, Lock, X } from 'lucide-react';
 import { FREE_WALLET_LIMIT, type ProUpgradeModalProps } from '@/types/ledger';
 import { sanitizeCheckoutUrl } from '@/engine/security';
+import { maskLicenseKey } from '@/engine/license';
 import { formatProPrice } from './formatCurrency';
 
 const PRO_UNLOCKS = [
@@ -20,9 +21,26 @@ export function ProUpgradeModal({
   allowLocalProPreview = true,
   checkoutUrl,
   triggerReason,
+  proLicenseKey,
+  licenseEnforcementActive = false,
+  verifiedLicense = null,
+  onActivateLicenseKey,
+  onRemoveLicenseKey,
 }: ProUpgradeModalProps) {
   const titleId = useId();
+  const keyInputId = useId();
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [draftKey, setDraftKey] = useState('');
+  const [verifyingKey, setVerifyingKey] = useState(false);
+  const [keyError, setKeyError] = useState<string | null>(null);
+  const [keySuccess, setKeySuccess] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setKeyError(null);
+      setKeySuccess(null);
+    }
+  }, [open]);
 
   useEffect(() => {
     if (!open) {
@@ -54,6 +72,25 @@ export function ProUpgradeModal({
 
   const priceLabel = formatProPrice(currency);
   const safeCheckoutUrl = sanitizeCheckoutUrl(checkoutUrl);
+
+  async function handleLicenseSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!onActivateLicenseKey) return;
+    setKeyError(null);
+    setKeySuccess(null);
+    setVerifyingKey(true);
+    try {
+      const result = await onActivateLicenseKey(draftKey);
+      if (!result.ok) {
+        setKeyError(result.error ?? 'Could not verify this license key.');
+      } else {
+        setDraftKey('');
+        setKeySuccess('Signed Barya Pro license verified and activated on this device.');
+      }
+    } finally {
+      setVerifyingKey(false);
+    }
+  }
 
   return (
     <div
@@ -194,6 +231,106 @@ export function ProUpgradeModal({
               every Pro feature locally below right now.
             </p>
           )}
+
+          {/* Signed Ed25519 License Key Activation */}
+          {onActivateLicenseKey ? (
+            <div
+              className="space-y-3 border-t pt-4"
+              style={{ borderColor: 'var(--border-subtle)' }}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                  <KeyRound size={15} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Activate Barya Pro License Key</span>
+                </p>
+                {licenseEnforcementActive ? (
+                  <span
+                    className="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                    style={{
+                      backgroundColor: 'var(--bg-subtle)',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    Ed25519 offline check
+                  </span>
+                ) : null}
+              </div>
+
+              {verifiedLicense && proLicenseKey ? (
+                <div
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border p-3"
+                  style={{
+                    backgroundColor: 'var(--accent-jade-soft)',
+                    borderColor: 'var(--accent-jade)',
+                  }}
+                >
+                  <div className="min-w-0 text-xs" style={{ color: 'var(--accent-jade-text)' }}>
+                    <p className="font-semibold">Verified signed license active</p>
+                    <p className="font-money mt-0.5 truncate">
+                      {maskLicenseKey(proLicenseKey)} ({verifiedLicense.orderId})
+                    </p>
+                  </div>
+                  {onRemoveLicenseKey ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onRemoveLicenseKey();
+                        setKeySuccess(null);
+                      }}
+                      className="barya-btn-secondary px-3 text-xs"
+                    >
+                      Remove key
+                    </button>
+                  ) : null}
+                </div>
+              ) : (
+                <form onSubmit={(e) => void handleLicenseSubmit(e)} className="space-y-2.5">
+                  <label htmlFor={keyInputId} className="sr-only">
+                    Barya Pro signed license key
+                  </label>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <input
+                      id={keyInputId}
+                      type="text"
+                      maxLength={1024}
+                      value={draftKey}
+                      onChange={(e) => {
+                        setDraftKey(e.target.value);
+                        if (keyError) setKeyError(null);
+                      }}
+                      placeholder="BARYA-PRO-1...."
+                      autoComplete="off"
+                      spellCheck={false}
+                      className="font-money min-h-11 flex-1 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 text-sm text-[var(--text-primary)]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={verifyingKey || !draftKey.trim()}
+                      className="barya-btn-secondary shrink-0 px-4 text-sm"
+                    >
+                      {verifyingKey ? 'Verifying...' : 'Verify and Activate'}
+                    </button>
+                  </div>
+                  {keyError ? (
+                    <p
+                      role="alert"
+                      className="rounded-[var(--radius-sm)] bg-[var(--accent-danger-soft)] px-3 py-2 text-xs text-[var(--accent-danger-text)]"
+                    >
+                      {keyError}
+                    </p>
+                  ) : null}
+                  {keySuccess ? (
+                    <p
+                      role="status"
+                      className="rounded-[var(--radius-sm)] bg-[var(--accent-jade-soft)] px-3 py-2 text-xs text-[var(--accent-jade-text)]"
+                    >
+                      {keySuccess}
+                    </p>
+                  ) : null}
+                </form>
+              )}
+            </div>
+          ) : null}
 
           {/* Local Pro preview toggle for transparent testing */}
           {allowLocalProPreview ? (

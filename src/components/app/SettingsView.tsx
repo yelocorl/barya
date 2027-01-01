@@ -4,6 +4,7 @@ import {
   Download,
   Eye,
   EyeOff,
+  KeyRound,
   Lock,
   Moon,
   RotateCcw,
@@ -18,6 +19,7 @@ import {
   type CurrencyCode,
   type LedgerState,
   type ThemeMode,
+  type VerifiedProLicense,
 } from '@/types/ledger';
 import {
   exportLedgerToJson,
@@ -26,10 +28,15 @@ import {
 } from '@/engine/backup';
 import { toLocalDateString } from '@/engine/money';
 import { MAX_MONEY_AMOUNT, validateBackupFile } from '@/engine/security';
+import { maskLicenseKey } from '@/engine/license';
 
 export interface SettingsViewProps {
   state: LedgerState;
   allowLocalProPreview?: boolean;
+  licenseEnforcementActive?: boolean;
+  verifiedLicense?: VerifiedProLicense | null;
+  onActivateLicenseKey?: (rawKey: string) => Promise<{ ok: boolean; error?: string }>;
+  onRemoveLicenseKey?: () => void;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onSetProUnlocked: (unlocked: boolean) => void;
   onLoadSampleMonth: () => void;
@@ -61,6 +68,10 @@ function parsePaydayDaysInput(raw: string): number[] {
 export function SettingsView({
   state,
   allowLocalProPreview = true,
+  licenseEnforcementActive = false,
+  verifiedLicense = null,
+  onActivateLicenseKey,
+  onRemoveLicenseKey,
   onUpdateSettings,
   onSetProUnlocked,
   onLoadSampleMonth,
@@ -83,6 +94,11 @@ export function SettingsView({
 
   const [backupMessage, setBackupMessage] = useState<string | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
+
+  const [licenseDraft, setLicenseDraft] = useState('');
+  const [licenseBusy, setLicenseBusy] = useState(false);
+  const [licenseMessage, setLicenseMessage] = useState<string | null>(null);
+  const [licenseError, setLicenseError] = useState<string | null>(null);
 
   const [confirmResetMode, setConfirmResetMode] = useState<'sample' | 'fresh' | null>(null);
 
@@ -199,6 +215,25 @@ export function SettingsView({
     } catch {
       setBackupError('Could not read the selected file. Pick a valid Barya JSON backup.');
       setBackupMessage(null);
+    }
+  }
+
+  async function handleSubmitLicenseKey(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!onActivateLicenseKey) return;
+    setLicenseError(null);
+    setLicenseMessage(null);
+    setLicenseBusy(true);
+    try {
+      const result = await onActivateLicenseKey(licenseDraft);
+      if (!result.ok) {
+        setLicenseError(result.error ?? 'Could not verify this license key.');
+      } else {
+        setLicenseDraft('');
+        setLicenseMessage('Signed Barya Pro license verified and activated on this device.');
+      }
+    } finally {
+      setLicenseBusy(false);
     }
   }
 
@@ -503,6 +538,100 @@ export function SettingsView({
             )}
           </div>
         </div>
+
+        {onActivateLicenseKey && (
+          <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <p className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+                <KeyRound className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                <span>Signed License Key</span>
+              </p>
+              {licenseEnforcementActive && (
+                <span className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
+                  Tamper-proof Ed25519 enforcement active
+                </span>
+              )}
+            </div>
+
+            {verifiedLicense && settings.proLicenseKey ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--accent-jade)] bg-[var(--accent-jade-soft)] p-3">
+                <div className="min-w-0 text-xs text-[var(--accent-jade-text)]">
+                  <p className="font-semibold">
+                    Verified signed license ({verifiedLicense.provider} · {verifiedLicense.orderId})
+                  </p>
+                  <p className="font-money mt-0.5 truncate">
+                    {maskLicenseKey(settings.proLicenseKey)}
+                  </p>
+                </div>
+                {onRemoveLicenseKey && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onRemoveLicenseKey();
+                      setLicenseMessage('Removed license key from this device.');
+                      setLicenseError(null);
+                    }}
+                    className="barya-btn-secondary px-3 text-xs"
+                  >
+                    Remove key
+                  </button>
+                )}
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => void handleSubmitLicenseKey(e)}
+                className="space-y-2.5"
+              >
+                <label
+                  htmlFor={`${formId}-license-key`}
+                  className="block text-xs text-[var(--text-secondary)]"
+                >
+                  Paste the BARYA-PRO-1 key from your receipt to unlock Pro offline.
+                </label>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <input
+                    id={`${formId}-license-key`}
+                    type="text"
+                    maxLength={1024}
+                    value={licenseDraft}
+                    onChange={(e) => {
+                      setLicenseDraft(e.target.value);
+                      if (licenseError) setLicenseError(null);
+                    }}
+                    placeholder="BARYA-PRO-1...."
+                    autoComplete="off"
+                    spellCheck={false}
+                    className="font-money min-h-11 flex-1 rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 text-sm text-[var(--text-primary)]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={licenseBusy || !licenseDraft.trim()}
+                    className="barya-btn-secondary shrink-0 px-4 text-sm"
+                  >
+                    {licenseBusy ? 'Verifying...' : 'Verify and Activate'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {licenseError && (
+              <p
+                role="alert"
+                className="mt-2.5 rounded-[var(--radius-sm)] bg-[var(--accent-danger-soft)] px-3 py-2 text-sm text-[var(--accent-danger-text)]"
+              >
+                {licenseError}
+              </p>
+            )}
+            {licenseMessage && (
+              <p
+                role="status"
+                className="mt-2.5 rounded-[var(--radius-sm)] bg-[var(--accent-jade-soft)] px-3 py-2 text-sm text-[var(--accent-jade-text)]"
+              >
+                {licenseMessage}
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
           {backupError && (

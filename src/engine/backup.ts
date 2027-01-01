@@ -372,6 +372,9 @@ function validateSettings(raw: unknown): AppSettings | null {
   if (raw.proUnlockedAt !== undefined && typeof raw.proUnlockedAt !== 'string') {
     return null;
   }
+  if (raw.proLicenseKey !== undefined && typeof raw.proLicenseKey !== 'string') {
+    return null;
+  }
   if (raw.userName !== undefined && typeof raw.userName !== 'string') {
     return null;
   }
@@ -386,6 +389,10 @@ function validateSettings(raw: unknown): AppSettings | null {
     proUnlockedAt:
       typeof raw.proUnlockedAt === 'string'
         ? sanitizeBoundedText(raw.proUnlockedAt, 64) || undefined
+        : undefined,
+    proLicenseKey:
+      typeof raw.proLicenseKey === 'string'
+        ? sanitizeBoundedText(raw.proLicenseKey, 1024) || undefined
         : undefined,
     privacyShieldDefault: raw.privacyShieldDefault,
     userName:

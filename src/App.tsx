@@ -2,10 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type {
   AppRoute,
   AppTab,
+  LedgerState,
+  NewWalletInput,
   ParsedEntry,
   ResolvedTheme,
   ThemeMode,
+  VerifiedProLicense,
 } from '@/types/ledger';
+import { FREE_WALLET_LIMIT } from '@/types/ledger';
 import { useLedgerStore } from '@/store/useLedgerStore';
 import { parseNaturalInput } from '@/engine/nlpParser';
 import {
@@ -17,6 +21,13 @@ import {
 } from '@/engine/calculations';
 import { getMonthKey } from '@/engine/money';
 import { sanitizeCheckoutUrl } from '@/engine/security';
+import {
+  evaluateProAccess,
+  sanitizeLicenseApiUrl,
+  sanitizePublicKeyB64,
+  verifyProLicenseKey,
+  verifyProLicenseOnline,
+} from '@/engine/license';
 import { LandingPage } from '@/components/landing/LandingPage';
 import { AppShell } from '@/components/layout/AppShell';
 import { ProUpgradeModal } from '@/components/layout/ProUpgradeModal';
@@ -91,10 +102,126 @@ export default function App() {
   const checkoutUrl = sanitizeCheckoutUrl(
     import.meta.env.VITE_CHECKOUT_URL as string | undefined,
   );
+  const licensePublicKey = sanitizePublicKeyB64(
+    import.meta.env.VITE_LICENSE_PUBLIC_KEY_B64 as string | undefined,
+  );
+  const licenseApiUrl = sanitizeLicenseApiUrl(
+    import.meta.env.VITE_LICENSE_API_URL as string | undefined,
+  );
+  const licenseEnforcementActive = Boolean(licensePublicKey);
+
   const allowLocalProPreview =
-    !checkoutUrl ||
+    (!checkoutUrl && !licenseEnforcementActive) ||
     String(import.meta.env.VITE_ALLOW_LOCAL_PRO_PREVIEW ?? '').trim().toLowerCase() ===
       'true';
+
+  // Fail closed when Ed25519 enforcement is active until cryptographic verification succeeds
+  const [verifiedLicense, setVerifiedLicense] = useState<VerifiedProLicense | null>(null);
+  const [enforcedProActive, setEnforcedProActive] = useState<boolean>(false);
+
+  const { setProUnlocked, setProLicenseKey } = store;
+
+  useEffect(() => {
+    let cancelled = false;
+    void evaluateProAccess({
+      storedIsPro: state.settings.isPro,
+      storedLicenseKey: state.settings.proLicenseKey,
+      publicKeyB64: licensePublicKey,
+    }).then((result) => {
+      if (cancelled) return;
+      setEnforcedProActive(result.isPro);
+      setVerifiedLicense(result.verifiedLicense);
+      // Automatically neutralize spoofed localStorage `isPro: true` when enforcement is active
+      if (result.enforcementActive && !result.isPro && state.settings.isPro) {
+        setProUnlocked(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    state.settings.isPro,
+    state.settings.proLicenseKey,
+    licensePublicKey,
+    setProUnlocked,
+  ]);
+
+  const effectiveIsPro = licenseEnforcementActive
+    ? enforcedProActive
+    : state.settings.isPro;
+
+  const effectiveState = useMemo<LedgerState>(
+    () =>
+      state.settings.isPro === effectiveIsPro
+        ? state
+        : {
+            ...state,
+            settings: {
+              ...state.settings,
+              isPro: effectiveIsPro,
+            },
+          },
+    [state, effectiveIsPro],
+  );
+
+  const handleActivateLicenseKey = useCallback(
+    async (rawKey: string): Promise<{ ok: boolean; error?: string }> => {
+      const trimmed = rawKey.trim();
+      if (!trimmed) {
+        return { ok: false, error: 'Paste your Barya Pro license key to activate.' };
+      }
+
+      if (licensePublicKey) {
+        const offline = await verifyProLicenseKey(trimmed, licensePublicKey);
+        if (!offline.ok) {
+          return { ok: false, error: offline.error };
+        }
+        setProLicenseKey(trimmed);
+        setVerifiedLicense(offline.license);
+        setEnforcedProActive(true);
+        return { ok: true };
+      }
+
+      if (licenseApiUrl) {
+        const online = await verifyProLicenseOnline(trimmed, licenseApiUrl);
+        if (!online.ok) {
+          return { ok: false, error: online.error };
+        }
+        setProLicenseKey(trimmed);
+        setVerifiedLicense(online.license);
+        setEnforcedProActive(true);
+        return { ok: true };
+      }
+
+      return {
+        ok: false,
+        error:
+          'License verification key is not configured on this build yet. Add VITE_LICENSE_PUBLIC_KEY_B64 from worker/scripts/generate-keypair.mjs.',
+      };
+    },
+    [licensePublicKey, licenseApiUrl, setProLicenseKey],
+  );
+
+  const handleRemoveLicenseKey = useCallback(() => {
+    setProLicenseKey(undefined);
+    setVerifiedLicense(null);
+    setEnforcedProActive(false);
+  }, [setProLicenseKey]);
+
+  const handleAddWalletGuarded = useCallback(
+    (input: NewWalletInput) => {
+      const activeCount = effectiveState.wallets.filter((w) => !w.archived).length;
+      if (!effectiveIsPro && activeCount >= FREE_WALLET_LIMIT) {
+        return {
+          ok: false,
+          requiresPro: true,
+          error: `Free accounts support up to ${FREE_WALLET_LIMIT} active wallets. Unlock Barya Pro for unlimited wallets.`,
+        };
+      }
+      return store.addWallet(input);
+    },
+    [effectiveState.wallets, effectiveIsPro, store],
+  );
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -182,11 +309,26 @@ export default function App() {
     [store, navigateTo],
   );
 
-  const walletSummaries = useMemo(() => calculateWalletBalances(state), [state]);
-  const safeToSpend = useMemo(() => calculateSafeToSpend(state), [state]);
-  const runway = useMemo(() => calculateCashflowRunway(state), [state]);
-  const habitChips = useMemo(() => deriveHabitChips(state, 5), [state]);
-  const vibeSummary = useMemo(() => deriveVibeSummary(state), [state]);
+  const walletSummaries = useMemo(
+    () => calculateWalletBalances(effectiveState),
+    [effectiveState],
+  );
+  const safeToSpend = useMemo(
+    () => calculateSafeToSpend(effectiveState),
+    [effectiveState],
+  );
+  const runway = useMemo(
+    () => calculateCashflowRunway(effectiveState),
+    [effectiveState],
+  );
+  const habitChips = useMemo(
+    () => deriveHabitChips(effectiveState, 5),
+    [effectiveState],
+  );
+  const vibeSummary = useMemo(
+    () => deriveVibeSummary(effectiveState),
+    [effectiveState],
+  );
 
   const openUtangCount = useMemo(
     () => state.utangs.filter((u) => u.status === 'open').length,
@@ -204,11 +346,11 @@ export default function App() {
         <LandingPage
           onOpenApp={handleOpenApp}
           onCommitHeroEntry={handleCommitHeroEntry}
-          currency={state.settings.currency}
+          currency={effectiveState.settings.currency}
           onCurrencyChange={handleCurrencyChange}
           theme={resolvedTheme}
           onToggleTheme={handleToggleTheme}
-          isPro={state.settings.isPro}
+          isPro={effectiveIsPro}
           onToggleProPreview={store.setProUnlocked}
           allowLocalProPreview={allowLocalProPreview}
           checkoutUrl={checkoutUrl}
@@ -222,9 +364,9 @@ export default function App() {
           onGoLanding={handleGoLanding}
           theme={resolvedTheme}
           onToggleTheme={handleToggleTheme}
-          currency={state.settings.currency}
+          currency={effectiveState.settings.currency}
           onCurrencyChange={handleCurrencyChange}
-          isPro={state.settings.isPro}
+          isPro={effectiveIsPro}
           onOpenUpgrade={handleOpenUpgrade}
           onOpenShareCard={() => setShareOpen(true)}
           openUtangCount={openUtangCount}
@@ -232,7 +374,7 @@ export default function App() {
         >
           {route.tab === 'today' && (
             <TodayView
-              state={state}
+              state={effectiveState}
               breakdown={safeToSpend}
               vibe={vibeSummary}
               habitChips={habitChips}
@@ -246,9 +388,9 @@ export default function App() {
 
           {route.tab === 'wallets' && (
             <WalletsView
-              state={state}
+              state={effectiveState}
               walletSummaries={walletSummaries}
-              onAddWallet={store.addWallet}
+              onAddWallet={handleAddWalletGuarded}
               onArchiveWallet={store.archiveWallet}
               onTransfer={store.transferBetweenWallets}
               onUpdateTransaction={store.updateTransaction}
@@ -259,7 +401,7 @@ export default function App() {
 
           {route.tab === 'utang' && (
             <UtangView
-              state={state}
+              state={effectiveState}
               onAddUtang={store.addUtang}
               onSettleUtang={store.settleUtang}
               onDeleteUtang={store.deleteUtang}
@@ -268,7 +410,7 @@ export default function App() {
 
           {route.tab === 'bills' && (
             <BillsView
-              state={state}
+              state={effectiveState}
               runway={runway}
               onAddBill={store.addBill}
               onMarkBillPaid={store.markBillPaid}
@@ -280,8 +422,12 @@ export default function App() {
 
           {route.tab === 'settings' && (
             <SettingsView
-              state={state}
+              state={effectiveState}
               allowLocalProPreview={allowLocalProPreview}
+              licenseEnforcementActive={licenseEnforcementActive}
+              verifiedLicense={verifiedLicense}
+              onActivateLicenseKey={handleActivateLicenseKey}
+              onRemoveLicenseKey={handleRemoveLicenseKey}
               onUpdateSettings={store.updateSettings}
               onSetProUnlocked={store.setProUnlocked}
               onLoadSampleMonth={store.loadSampleMonth}
@@ -297,10 +443,10 @@ export default function App() {
         open={shareOpen}
         onClose={() => setShareOpen(false)}
         summary={vibeSummary}
-        currency={state.settings.currency}
-        isPro={state.settings.isPro}
-        privacyShieldDefault={state.settings.privacyShieldDefault}
-        userName={state.settings.userName}
+        currency={effectiveState.settings.currency}
+        isPro={effectiveIsPro}
+        privacyShieldDefault={effectiveState.settings.privacyShieldDefault}
+        userName={effectiveState.settings.userName}
         onRequestUpgrade={(reason) => {
           setShareOpen(false);
           handleOpenUpgrade(reason);
@@ -310,11 +456,17 @@ export default function App() {
       <ProUpgradeModal
         open={upgradeModal.open}
         onClose={() => setUpgradeModal({ open: false })}
-        currency={state.settings.currency}
-        isPro={state.settings.isPro}
+        currency={effectiveState.settings.currency}
+        isPro={effectiveIsPro}
         onToggleProPreview={store.setProUnlocked}
+        allowLocalProPreview={allowLocalProPreview}
         checkoutUrl={checkoutUrl}
         triggerReason={upgradeModal.reason}
+        proLicenseKey={effectiveState.settings.proLicenseKey}
+        licenseEnforcementActive={licenseEnforcementActive}
+        verifiedLicense={verifiedLicense}
+        onActivateLicenseKey={handleActivateLicenseKey}
+        onRemoveLicenseKey={handleRemoveLicenseKey}
       />
 
       <UndoToast
