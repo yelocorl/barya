@@ -42,6 +42,8 @@ function baryaProductionCspPlugin(): Plugin {
 }
 
 export default defineConfig({
+  // Relative base ensures assets load identically on GitHub Pages (/barya/), Cloudflare Pages (/), and Capacitor
+  base: './',
   plugins: [react(), tailwindcss(), baryaProductionCspPlugin()],
   resolve: {
     alias: {
