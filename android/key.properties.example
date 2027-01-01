@@ -1,0 +1,15 @@
+# Android Release Signing Configuration (copy to `android/key.properties` — NEVER commit!)
+#
+# Generate your upload keystore once (keep a secure backup outside Git!):
+#   keytool -genkey -v -keystore barya-upload-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias barya
+#
+# Then copy this file to `android/key.properties`, fill in your values, and run:
+#   cd android
+#   .\gradlew.bat bundleRelease
+#
+# Your Play-Store-ready signed Android App Bundle will be at:
+#   android\app\build\outputs\bundle\release\app-release.aab
+storeFile=barya-upload-key.jks
+storePassword=CHANGE_ME
+keyAlias=barya
+keyPassword=CHANGE_ME

@@ -9,6 +9,8 @@ import {
 } from '@/engine/license';
 import { exportLedgerToJson, parseImportedLedgerJson } from '@/engine/backup';
 import { createFreshLedger } from '@/data/sampleLedger';
+import { isPlayStoreDistribution } from '@/engine/nativePlatform';
+import { DEFAULT_PLAY_PRO_PRODUCT_ID, getPlayProProductId } from '@/engine/playBilling';
 
 function toBase64Url(bytes: Uint8Array): string {
   let binary = '';
@@ -215,5 +217,16 @@ describe('Check #19: Offline Ed25519 Pro License Verification & Tamper Resistanc
     if (restored.ok) {
       expect(restored.state.settings.proLicenseKey).toBe(validToken);
     }
+  });
+
+  it('detects Google Play distribution channel and validates Play SKU format cleanly', () => {
+    expect(isPlayStoreDistribution('play')).toBe(true);
+    expect(isPlayStoreDistribution('PLAY')).toBe(true);
+    expect(isPlayStoreDistribution(undefined)).toBe(false);
+    expect(isPlayStoreDistribution('web')).toBe(false);
+
+    expect(getPlayProProductId(undefined)).toBe(DEFAULT_PLAY_PRO_PRODUCT_ID);
+    expect(getPlayProProductId('barya_pro_v2')).toBe('barya_pro_v2');
+    expect(getPlayProProductId('INVALID SKU!!')).toBe(DEFAULT_PLAY_PRO_PRODUCT_ID);
   });
 });

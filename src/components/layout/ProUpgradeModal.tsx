@@ -26,6 +26,10 @@ export function ProUpgradeModal({
   verifiedLicense = null,
   onActivateLicenseKey,
   onRemoveLicenseKey,
+  playBillingMode = false,
+  playLocalizedPrice,
+  onPurchaseWithPlay,
+  onRestorePlayPurchase,
 }: ProUpgradeModalProps) {
   const titleId = useId();
   const keyInputId = useId();
@@ -34,11 +38,16 @@ export function ProUpgradeModal({
   const [verifyingKey, setVerifyingKey] = useState(false);
   const [keyError, setKeyError] = useState<string | null>(null);
   const [keySuccess, setKeySuccess] = useState<string | null>(null);
+  const [playBusy, setPlayBusy] = useState(false);
+  const [playError, setPlayError] = useState<string | null>(null);
+  const [playStatus, setPlayStatus] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
       setKeyError(null);
       setKeySuccess(null);
+      setPlayError(null);
+      setPlayStatus(null);
     }
   }, [open]);
 
@@ -70,8 +79,42 @@ export function ProUpgradeModal({
     return null;
   }
 
-  const priceLabel = formatProPrice(currency);
-  const safeCheckoutUrl = sanitizeCheckoutUrl(checkoutUrl);
+  const priceLabel = playLocalizedPrice || formatProPrice(currency);
+  const safeCheckoutUrl = playBillingMode ? undefined : sanitizeCheckoutUrl(checkoutUrl);
+
+  async function handlePlayPurchaseClick() {
+    if (!onPurchaseWithPlay) return;
+    setPlayError(null);
+    setPlayStatus(null);
+    setPlayBusy(true);
+    try {
+      const res = await onPurchaseWithPlay();
+      if (res.ok) {
+        setPlayStatus('Barya Pro unlocked via Google Play.');
+      } else if (!res.cancelled) {
+        setPlayError(res.error ?? 'Could not complete Google Play purchase.');
+      }
+    } finally {
+      setPlayBusy(false);
+    }
+  }
+
+  async function handlePlayRestoreClick() {
+    if (!onRestorePlayPurchase) return;
+    setPlayError(null);
+    setPlayStatus(null);
+    setPlayBusy(true);
+    try {
+      const res = await onRestorePlayPurchase();
+      if (res.ok) {
+        setPlayStatus('Restored your Barya Pro purchase from Google Play.');
+      } else {
+        setPlayError(res.error ?? 'No previous Google Play purchase was found.');
+      }
+    } finally {
+      setPlayBusy(false);
+    }
+  }
 
   async function handleLicenseSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -211,8 +254,52 @@ export function ProUpgradeModal({
             </ul>
           </div>
 
-          {/* Checkout CTA or transparent configuration note */}
-          {safeCheckoutUrl ? (
+          {/* Checkout CTA: Native Google Play Billing on Android, HTTPS link on Web */}
+          {playBillingMode ? (
+            <div className="space-y-2.5">
+              {!isPro ? (
+                <button
+                  type="button"
+                  disabled={playBusy}
+                  onClick={() => void handlePlayPurchaseClick()}
+                  className="barya-btn-primary inline-flex w-full items-center justify-center gap-2 px-5 text-base"
+                >
+                  <Lock size={17} strokeWidth={1.75} aria-hidden="true" />
+                  <span>
+                    {playBusy
+                      ? 'Opening Google Play...'
+                      : `Unlock Barya Pro (${priceLabel})`}
+                  </span>
+                </button>
+              ) : null}
+
+              <button
+                type="button"
+                disabled={playBusy}
+                onClick={() => void handlePlayRestoreClick()}
+                className="barya-btn-secondary inline-flex w-full items-center justify-center px-4 text-sm"
+              >
+                Restore Google Play Purchase
+              </button>
+
+              {playError ? (
+                <p
+                  role="alert"
+                  className="rounded-[var(--radius-sm)] bg-[var(--accent-danger-soft)] px-3 py-2 text-xs text-[var(--accent-danger-text)]"
+                >
+                  {playError}
+                </p>
+              ) : null}
+              {playStatus ? (
+                <p
+                  role="status"
+                  className="rounded-[var(--radius-sm)] bg-[var(--accent-jade-soft)] px-3 py-2 text-xs text-[var(--accent-jade-text)]"
+                >
+                  {playStatus}
+                </p>
+              ) : null}
+            </div>
+          ) : safeCheckoutUrl ? (
             <a
               href={safeCheckoutUrl}
               target="_blank"

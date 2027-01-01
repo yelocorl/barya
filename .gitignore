@@ -13,8 +13,22 @@ dist-ssr/
 *.pem
 *.key
 *.p12
+*.jks
+*.keystore
+key.properties
 *.sql
 *.bak
+
+# Android local build artifacts (keep android/ project config, ignore binaries & local paths)
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/app/release/
+android/app/debug/
+android/captures/
+*.aab
+*.apk
 
 # Local promo video renders (stored in Google Drive, not source control)
 promo/

@@ -35,6 +35,8 @@ export interface SettingsViewProps {
   allowLocalProPreview?: boolean;
   licenseEnforcementActive?: boolean;
   verifiedLicense?: VerifiedProLicense | null;
+  playBillingMode?: boolean;
+  onRestorePlayPurchase?: () => Promise<{ ok: boolean; error?: string }>;
   onActivateLicenseKey?: (rawKey: string) => Promise<{ ok: boolean; error?: string }>;
   onRemoveLicenseKey?: () => void;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
@@ -70,6 +72,8 @@ export function SettingsView({
   allowLocalProPreview = true,
   licenseEnforcementActive = false,
   verifiedLicense = null,
+  playBillingMode = false,
+  onRestorePlayPurchase,
   onActivateLicenseKey,
   onRemoveLicenseKey,
   onUpdateSettings,
@@ -517,6 +521,27 @@ export function SettingsView({
             >
               View Pro details
             </button>
+            {playBillingMode && !settings.isPro && onRestorePlayPurchase && (
+              <button
+                type="button"
+                onClick={() => {
+                  setLicenseError(null);
+                  setLicenseMessage(null);
+                  void onRestorePlayPurchase().then((res) => {
+                    if (res.ok) {
+                      setLicenseMessage('Restored your Barya Pro purchase from Google Play.');
+                    } else {
+                      setLicenseError(
+                        res.error ?? 'No previous Google Play purchase was found.',
+                      );
+                    }
+                  });
+                }}
+                className="barya-btn-secondary px-4 text-sm"
+              >
+                Restore Google Play Purchase
+              </button>
+            )}
             {allowLocalProPreview && (
               <button
                 type="button"

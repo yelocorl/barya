@@ -28,6 +28,18 @@ import {
   verifyProLicenseKey,
   verifyProLicenseOnline,
 } from '@/engine/license';
+import {
+  hideNativeSplash,
+  isNativeAndroidApp,
+  isPlayStoreDistribution,
+  syncNativeStatusBar,
+} from '@/engine/nativePlatform';
+import {
+  purchasePlayPro,
+  queryPlayBillingStatus,
+  restorePlayProPurchase,
+  subscribePlayPurchaseUpdates,
+} from '@/engine/playBilling';
 import { LandingPage } from '@/components/landing/LandingPage';
 import { AppShell } from '@/components/layout/AppShell';
 import { ProUpgradeModal } from '@/components/layout/ProUpgradeModal';
@@ -90,18 +102,28 @@ export default function App() {
   const store = useLedgerStore();
   const { state } = store;
 
-  const [route, setRoute] = useState<AppRoute>(() =>
-    typeof window !== 'undefined' ? parseHashRoute(window.location.hash) : { view: 'landing' },
-  );
+  const [route, setRoute] = useState<AppRoute>(() => {
+    if (typeof window === 'undefined') {
+      return { view: 'landing' };
+    }
+    const parsed = parseHashRoute(window.location.hash);
+    // Open native Android app straight into Safe to Spend Today instead of web landing
+    if (isNativeAndroidApp() && parsed.view === 'landing') {
+      return { view: 'app', tab: 'today' };
+    }
+    return parsed;
+  });
   const [systemDark, setSystemDark] = useState<boolean>(getSystemPrefersDark);
   const [shareOpen, setShareOpen] = useState(false);
   const [upgradeModal, setUpgradeModal] = useState<{ open: boolean; reason?: string }>({
     open: false,
   });
 
-  const checkoutUrl = sanitizeCheckoutUrl(
-    import.meta.env.VITE_CHECKOUT_URL as string | undefined,
-  );
+  const playDistribution = isPlayStoreDistribution();
+  // Never expose external checkout links inside Google Play builds (Play Payments Policy)
+  const checkoutUrl = playDistribution
+    ? undefined
+    : sanitizeCheckoutUrl(import.meta.env.VITE_CHECKOUT_URL as string | undefined);
   const licensePublicKey = sanitizePublicKeyB64(
     import.meta.env.VITE_LICENSE_PUBLIC_KEY_B64 as string | undefined,
   );
@@ -111,15 +133,73 @@ export default function App() {
   const licenseEnforcementActive = Boolean(licensePublicKey);
 
   const allowLocalProPreview =
-    (!checkoutUrl && !licenseEnforcementActive) ||
+    (!checkoutUrl && !licenseEnforcementActive && !playDistribution) ||
     String(import.meta.env.VITE_ALLOW_LOCAL_PRO_PREVIEW ?? '').trim().toLowerCase() ===
       'true';
 
-  // Fail closed when Ed25519 enforcement is active until cryptographic verification succeeds
+  // Fail closed when Ed25519 or Google Play Billing enforcement is active
   const [verifiedLicense, setVerifiedLicense] = useState<VerifiedProLicense | null>(null);
   const [enforcedProActive, setEnforcedProActive] = useState<boolean>(false);
+  const [playOwnedPro, setPlayOwnedPro] = useState<boolean>(false);
+  const [playLocalizedPrice, setPlayLocalizedPrice] = useState<string | undefined>(
+    undefined,
+  );
 
   const { setProUnlocked, setProLicenseKey } = store;
+
+  useEffect(() => {
+    void hideNativeSplash();
+  }, []);
+
+  useEffect(() => {
+    if (!playDistribution) {
+      return undefined;
+    }
+    let cancelled = false;
+    void queryPlayBillingStatus().then((status) => {
+      if (cancelled) return;
+      if (status.localizedPrice) {
+        setPlayLocalizedPrice(status.localizedPrice);
+      }
+      if (status.owned) {
+        setPlayOwnedPro(true);
+      }
+    });
+
+    let cleanup: (() => void) | undefined;
+    void subscribePlayPurchaseUpdates(() => {
+      if (!cancelled) {
+        setPlayOwnedPro(true);
+      }
+    }).then((unsubscribe) => {
+      if (cancelled) {
+        unsubscribe();
+      } else {
+        cleanup = unsubscribe;
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      cleanup?.();
+    };
+  }, [playDistribution]);
+
+  const handlePurchaseWithPlay = useCallback(async () => {
+    const result = await purchasePlayPro();
+    if (result.ok) {
+      setPlayOwnedPro(true);
+    }
+    return result;
+  }, []);
+
+  const handleRestorePlayPurchase = useCallback(async () => {
+    const result = await restorePlayProPurchase();
+    if (result.ok) {
+      setPlayOwnedPro(true);
+    }
+    return result;
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -146,9 +226,11 @@ export default function App() {
     setProUnlocked,
   ]);
 
-  const effectiveIsPro = licenseEnforcementActive
-    ? enforcedProActive
-    : state.settings.isPro;
+  const effectiveIsPro = playDistribution
+    ? playOwnedPro || (licenseEnforcementActive && enforcedProActive)
+    : licenseEnforcementActive
+      ? enforcedProActive
+      : state.settings.isPro;
 
   const effectiveState = useMemo<LedgerState>(
     () =>
@@ -251,6 +333,7 @@ export default function App() {
     if (metaTheme) {
       metaTheme.setAttribute('content', resolvedTheme === 'dark' ? '#161412' : '#C2410C');
     }
+    void syncNativeStatusBar(resolvedTheme);
   }, [resolvedTheme]);
 
   const navigateTo = useCallback((next: AppRoute) => {
@@ -426,6 +509,8 @@ export default function App() {
               allowLocalProPreview={allowLocalProPreview}
               licenseEnforcementActive={licenseEnforcementActive}
               verifiedLicense={verifiedLicense}
+              playBillingMode={playDistribution}
+              onRestorePlayPurchase={handleRestorePlayPurchase}
               onActivateLicenseKey={handleActivateLicenseKey}
               onRemoveLicenseKey={handleRemoveLicenseKey}
               onUpdateSettings={store.updateSettings}
@@ -467,6 +552,10 @@ export default function App() {
         verifiedLicense={verifiedLicense}
         onActivateLicenseKey={handleActivateLicenseKey}
         onRemoveLicenseKey={handleRemoveLicenseKey}
+        playBillingMode={playDistribution}
+        playLocalizedPrice={playLocalizedPrice}
+        onPurchaseWithPlay={handlePurchaseWithPlay}
+        onRestorePlayPurchase={handleRestorePlayPurchase}
       />
 
       <UndoToast

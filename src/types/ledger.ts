@@ -420,6 +420,10 @@ export interface ProUpgradeModalProps {
   verifiedLicense?: VerifiedProLicense | null;
   onActivateLicenseKey?: (rawKey: string) => Promise<{ ok: boolean; error?: string }>;
   onRemoveLicenseKey?: () => void;
+  playBillingMode?: boolean;
+  playLocalizedPrice?: string;
+  onPurchaseWithPlay?: () => Promise<{ ok: boolean; cancelled?: boolean; error?: string }>;
+  onRestorePlayPurchase?: () => Promise<{ ok: boolean; error?: string }>;
 }
 
 export interface LandingPageProps {

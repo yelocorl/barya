@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Privacy Policy | Barya</title>
+    <style>
+      :root {
+        --bg: #faf7f2;
+        --surface: #ffffff;
+        --border: #ddd2c0;
+        --ink: #1c1917;
+        --muted: #57534e;
+        --accent: #c2410c;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.65;
+        padding: 2rem 1rem 4rem;
+      }
+      main {
+        max-width: 44rem;
+        margin: 0 auto;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 1rem;
+        padding: 2rem;
+      }
+      h1 {
+        margin: 0 0 0.25rem;
+        font-size: 1.85rem;
+        line-height: 1.2;
+      }
+      .updated {
+        margin: 0 0 1.5rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      h2 {
+        margin: 1.75rem 0 0.5rem;
+        font-size: 1.15rem;
+      }
+      p,
+      li {
+        color: var(--muted);
+      }
+      ul {
+        padding-left: 1.25rem;
+      }
+      a {
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .back {
+        display: inline-block;
+        margin-top: 1.75rem;
+        padding: 0.65rem 1.1rem;
+        border-radius: 0.625rem;
+        background: var(--accent);
+        color: #ffffff;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Barya Privacy Policy</h1>
+      <p class="updated">Effective date: January 1, 2027</p>
+
+      <p>
+        <strong>Barya</strong> is an offline-first personal money, budget, and utang tracker built
+        for privacy by default. This Privacy Policy explains how Barya handles data on both the web
+        app and the Android app distributed via Google Play.
+      </p>
+
+      <h2>1. Data Stored on Your Device</h2>
+      <ul>
+        <li>
+          All transactions, wallet balances, recurring bills, utang records, budget settings, and
+          optional display nicknames are stored strictly on your device inside browser/app local
+          storage (<code>barya.ledger.v1</code>).
+        </li>
+        <li>
+          Barya requires <strong>no user account, no login, and no bank credentials</strong>. We do
+          not operate a cloud ledger database and cannot read your financial entries.
+        </li>
+        <li>
+          You can delete all local data anytime via <strong>Settings &rarr; Start Fresh</strong> or
+          by uninstalling the app / clearing app storage.
+        </li>
+      </ul>
+
+      <h2>2. Zero Tracking and Zero Ads</h2>
+      <ul>
+        <li>Barya does not include third-party advertising SDKs, tracking pixels, or behavioral analytics.</li>
+        <li>Barya does not sell, rent, or share your financial data with third parties.</li>
+      </ul>
+
+      <h2>3. Optional Permissions</h2>
+      <ul>
+        <li>
+          <strong>Microphone (optional):</strong> Used only when you explicitly tap the Speak button
+          to dictate an expense line via your device's speech recognition engine. Audio is never
+          recorded or uploaded to Barya servers.
+        </li>
+      </ul>
+
+      <h2>4. In-App Purchases and Payments</h2>
+      <ul>
+        <li>
+          <strong>Google Play Android App:</strong> Optional one-time purchases of
+          <strong>Barya Pro</strong> are processed directly by Google Play Billing under Google's
+          privacy policy. Barya receives only purchase confirmation metadata needed to unlock Pro
+          features on your device.
+        </li>
+        <li>
+          <strong>Web App:</strong> If you purchase a signed Barya Pro license key on the web,
+          payment processing is handled by the selected payment provider (such as PayMongo,
+          LemonSqueezy, Gumroad, or Stripe). License verification in Barya runs offline using Ed25519
+          cryptography without transmitting your ledger.
+        </li>
+      </ul>
+
+      <h2>5. Children's Privacy</h2>
+      <p>
+        Barya is a general-audience personal budgeting utility and does not knowingly collect
+        personal information from children.
+      </p>
+
+      <h2>6. Contact</h2>
+      <p>
+        For privacy questions or support requests, contact the developer at the support email listed
+        on Barya's Google Play Store listing.
+      </p>
+
+      <a class="back" href="/">Return to Barya</a>
+    </main>
+  </body>
+</html>
